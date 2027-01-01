@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 360" width="960" height="360" role="img" aria-label="CoreMemory Hybrid Software Brain Architecture">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b1120"/>
+      <stop offset="100%" stop-color="#111827"/>
+    </linearGradient>
+    <linearGradient id="cyan" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0284c7"/>
+      <stop offset="100%" stop-color="#38bdf8"/>
+    </linearGradient>
+    <linearGradient id="emerald" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#059669"/>
+      <stop offset="100%" stop-color="#34d399"/>
+    </linearGradient>
+    <linearGradient id="rose" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#e11d48"/>
+      <stop offset="100%" stop-color="#fb7185"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="960" height="360" rx="16" fill="url(#bg)" stroke="#1e293b" stroke-width="2"/>
+
+  <!-- Header -->
+  <text x="36" y="46" fill="#f8fafc" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="22" font-weight="700">CoreMemory — Hybrid Software Brain</text>
+  <text x="36" y="70" fill="#94a3b8" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="13">Zero-Token Code Skeleton Graph + Bi-Temporal Agent Memory + Commit-Bound Security Guards</text>
+  <rect x="760" y="26" width="164" height="28" rx="14" fill="#0f172a" stroke="#38bdf8" stroke-width="1"/>
+  <text x="842" y="44" text-anchor="middle" fill="#38bdf8" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12" font-weight="600">MIT · Pehlivan Core</text>
+
+  <!-- Pillar 1 -->
+  <rect x="36" y="98" width="276" height="148" rx="12" fill="#0f172a" stroke="#0284c7" stroke-width="1.5"/>
+  <rect x="36" y="98" width="276" height="6" rx="3" fill="url(#cyan)"/>
+  <text x="54" y="130" fill="#38bdf8" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="15" font-weight="700">1. Yapısal Kod Grafı (Graphify)</text>
+  <text x="54" y="154" fill="#cbd5e1" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12.5">• 0-Token Tree-sitter AST tarayıcı</text>
+  <text x="54" y="176" fill="#cbd5e1" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12.5">• Nokta atışı dosya:L_baş-L_son kesiti</text>
+  <text x="54" y="198" fill="#cbd5e1" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12.5">• CALLS / TESTS etki alanı (Blast Radius)</text>
+  <text x="54" y="220" fill="#94a3b8" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11.5">Ham kod yerelde kalır, iskelet eşitlenir</text>
+
+  <!-- Pillar 2 -->
+  <rect x="342" y="98" width="276" height="148" rx="12" fill="#0f172a" stroke="#059669" stroke-width="1.5"/>
+  <rect x="342" y="98" width="276" height="6" rx="3" fill="url(#emerald)"/>
+  <text x="360" y="130" fill="#34d399" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="15" font-weight="700">2. Zamansal Devir Hafızası</text>
+  <text x="360" y="154" fill="#cbd5e1" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12.5">• Claude, Codex, Antigravity, Hermes</text>
+  <text x="360" y="176" fill="#cbd5e1" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12.5">• Commit doğrulamalı HANDOFF &amp; bayatlık</text>
+  <text x="360" y="198" fill="#cbd5e1" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12.5">• supersedes_id karar zinciri &amp; FTS5</text>
+  <text x="360" y="220" fill="#94a3b8" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11.5">Eşzamanlı çalışma kilidi (Work Lease)</text>
+
+  <!-- Pillar 3 -->
+  <rect x="648" y="98" width="276" height="148" rx="12" fill="#0f172a" stroke="#e11d48" stroke-width="1.5"/>
+  <rect x="648" y="98" width="276" height="6" rx="3" fill="url(#rose)"/>
+  <text x="666" y="130" fill="#fb7185" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="15" font-weight="700">3. Güvenlik &amp; Tarama Hafızası</text>
+  <text x="666" y="154" fill="#cbd5e1" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12.5">• Sembole bağlı SECURITY_GUARD kalkanı</text>
+  <text x="666" y="176" fill="#cbd5e1" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12.5">• Hash bazlı Delta Güvenlik Taraması</text>
+  <text x="666" y="198" fill="#cbd5e1" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12.5">• Otomatik sır ve yerel yol maskeleme</text>
+  <text x="666" y="220" fill="#94a3b8" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11.5">İstismar detayı VPS kuyruğuna çıkmaz</text>
+
+  <!-- Hybrid Sync Bar -->
+  <rect x="36" y="266" width="888" height="48" rx="10" fill="#131c31" stroke="#334155" stroke-width="1"/>
+  <text x="56" y="295" fill="#e2e8f0" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="13" font-weight="600">Monster PC (SQLite + MCP + Scrubber)</text>
+  <text x="348" y="295" fill="#38bdf8" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="13" font-weight="700">⇄  HTTPS Sync  ⇄</text>
+  <text x="492" y="295" fill="#e2e8f0" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="13" font-weight="600">Hermes VPS Hub (memory.pehlivancore.com)</text>
+  <text x="802" y="295" fill="#34d399" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="13" font-weight="700">⇄  GitHub</text>
+
+  <!-- Footer -->
+  <text x="36" y="340" fill="#64748b" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11.5">Hüseyin Pehlivan · pehlivancore.com · huseyinpehlivan.com · github.com/Huseyinpehlivan</text>
+  <text x="924" y="340" text-anchor="end" fill="#64748b" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11.5">MCP Tools: brain_brief · brain_graph · brain_recall · brain_record · brain_security · brain_lease</text>
+</svg>

@@ -1,13 +1,13 @@
 # CoreMemory | Proje ve karar takibi
 
-**1 Ocak 2027 · Belge 0.9 · Hüseyin Pehlivan · Pehlivan Core**
+**1 Ocak 2027 · Belge 1.0 · Hüseyin Pehlivan · Pehlivan Core**
 
 | Başlık | Güncel durum |
 |---|---|
-| Aşama | 02 — VPS ön kontrolü doğrulandı + sıfır bağımlılıklı Hub paketi (`v0.2.0`) kuruluma hazır |
-| Kesin karar | Hibrit, firma bağımsız 3 sütunlu yazılım beyni + GitHub & Hermes VPS Hub (`127.0.0.1:3015` / `memory.pehlivancore.com`, MIT) |
-| Kurulum | Yerel MCP aktif; Hermes VPS ön kontrolü geçti (`10 GiB` boş RAM, `51 GB` boş disk, `3015` portu boş, `Python 3.11.15`, DNS hazır). GitHub repo yayını sonrası Hermes kurulum komutu hazır. |
-| Sıradaki konu | Hüseyin'in GitHub repo görünürlüğü (`private` / `public`) onayıyla `Huseyinpehlivan/corememory` push işlemi ve Hermes Faz 2 kurulum talimatı |
+| Aşama | 02 — GitHub yayını (`Huseyinpehlivan/corememory`) ve Hermes VPS (`memory.pehlivancore.com`) kurulum aşaması |
+| Kesin karar | Hibrit, firma bağımsız 3 sütunlu yazılım beyni + MIT açık kaynak GitHub deposu (`D01`–`D10`) |
+| Kurulum | Yerel MCP aktif; paket sıfır bağımlılıklı VPS Hub (`127.0.0.1:3015`, `MemorySwapMax=0`) ile GitHub'da yayında; Hermes VPS kurulum komutu hazır. |
+| Sıradaki konu | Hermes'in VPS üzerinde `memory.pehlivancore.com` servisini ayağa kaldırması ve `Aşama 03` hibrit eşitleme doğrulaması |
 | Takip | Bu dosya bağımsız tutulur. Agent Head Office ayrı bir projedir. |
 
 ## Tüm ajanlar için çalışma ve devir talimatı
@@ -24,9 +24,9 @@ Antigravity, ChatGPT, Codex, Claude Code, Hermes ve projede görev alan diğer a
 | Değişen dosyalar | `COREMEMORY.md`, `pyproject.toml`, `src/corememory/cli.py`, `deploy/systemd/corememory.service`, `deploy/nginx/memory.pehlivancore.com.conf` |
 | Doğrulama | `PYTHONPATH=src python -m corememory selftest` geçti; `PYTHONPATH=src python -m pytest -q` **6/6 geçti**; `python tools/kontrol.py` ve `git diff --check` geçti. |
 | Engel | Kritik engel yok. VPS üzerinde swap alanı dolu olduğu için `corememory.service` içinde `MemorySwapMax=0` uygulandı; mevcut `3010` ve `3011` servislerinden tamamen izole çalışır. |
-| Açık iş | Hüseyin'in `private` veya `public` tercihine göre `Huseyinpehlivan/corememory` GitHub deposunu oluşturup kodu push etmek ve Hermes'e kurulum komutunu göndermek. |
-| Eşitleme | Yerel `C:\KODLAMA-KÜTÜPHANE\COREMEMORY` (`main` dalı) güncel. GitHub uzak deposu oluşturma onayı bekliyor. |
-| İlk sonraki adım | GitHub üzerinde `Huseyinpehlivan/corememory` deposuna `main` dalını push etmek ve Hermes'e `127.0.0.1:3015` + SSL kurulum mesajını iletmek. |
+| Açık iş | Hermes'e `@PehlivanCoreHermesCorebot` üzerinden VPS kurulum komutunu gönderip `https://memory.pehlivancore.com/healthz` yanıtını ve Monster PC → VPS ilk `sync-push` eşitlemesini doğrulamak. |
+| Eşitleme | Yerel `C:\KODLAMA-KÜTÜPHANE\COREMEMORY` (`main`) ve GitHub `https://github.com/Huseyinpehlivan/corememory` (`origin/main`) eşitlendi. |
+| İlk sonraki adım | Hermes VPS kurulumunu tamamladıktan sonra üretilen `antigravity` yazma tokenını yerel `.env` dosyasına ekleyip `python -m corememory sync-push --project agent-head-office` ile canlı hibrit eşitlemeyi doğrulamak. |
 
 ### Her oturum başında
 
@@ -127,7 +127,7 @@ Hüseyin'in belirlediği stratejik hedef doğrultusunda CoreMemory, AI model sa�
 | K04 | İlk pilot hangi projede yapılacak? | Agent Head Office üzerinde hassas veri içermeyen bir deneme dalı. |
 | K05 | Kimler okuyup yazabilecek? | Her ajan için ayrı kimlik ve proje bazlı yetki. Silme, saklama süresi ve yedek erişimini ayrıca belirle. |
 | K06 | Kod grafiği nerede tutulacak? | Yerelde Tree-sitter ile 0-token maliyetle üretilir; öneri olarak yalnızca kod gövdesi içermeyen "iskelet graf" (sembol imzaları, satır aralığı ve kenarlar) VPS'e eşitlenir. |
-| K07 | Nasıl dağıtılacak? | Docker Compose ve memory.pehlivancore.com aday. Depo adı, lisans ve yayın kararı açık. |
+| K07 | Nasıl dağıtılacak? | `Huseyinpehlivan/corememory` MIT açık kaynak deposu + VPS üzerinde `systemd` (`127.0.0.1:3015`, `MemorySwapMax=0`) + Nginx `memory.pehlivancore.com` (Docker Compose şablonu da repoda mevcut). |
 | K08 | Hermes nasıl konumlanacak? | Çekirdek veri yolundan bağımsız, isteğe bağlı koordinatör/istemci. İlk aşamada salt okunur durum ve kuyruk gözlemcisi; Hermes kapalıyken tüm kayıt, arama ve devir işlemleri çalışmalı. |
 | K09 | GitHub ve eşzamanlı çalışma nasıl bağlanacak? | Kod GitHub'da, beyin CoreMemory VPS'te tutulur. GitHub `push/PR` olaylarıyla iskelet graf güncellenir; eşzamanlı ajan çakışmasını önlemek için dal/sembol bazlı `work_lease` (aktif çalışma bildirimi) kullanılır; `main` dalına onaysız doğrudan yazılmaz. |
 
@@ -180,6 +180,7 @@ Hüseyin'in belirlediği stratejik hedef doğrultusunda CoreMemory, AI model sa�
 | 01.01.2027 | D07 | GitHub bağlantısı ve küresel/eşzamanlı geliştirme hedefi eklendi: Kod GitHub üzerinden, proje beyni CoreMemory üzerinden senkronize edilerek dünyanın her yerinden ve birden çok ajanla aynı anda çakışmasız çalışma desteklenecek. |
 | 01.01.2027 | D08 | MIT Lisansı ve resmi yazar/alan adı kimliği (`Hüseyin Pehlivan — Pehlivan Core`, `pehlivancore.com`, `huseyinpehlivan.com`, `github.com/Huseyinpehlivan`) belirlendi; yerel `Aşama 01` Python/SQLite/Tree-sitter/MCP çekirdeği tamamlandı. |
 | 01.01.2027 | D09 | VPS port ve izolasyon kararı: Mevcut `3010` (`aifeed`) ve `3011` (`ikas-seo`) servisleriyle çakışmamak için CoreMemory Hub `127.0.0.1:3015` (`memory.pehlivancore.com`, `MemoryMax=1536M`) üzerinde ve ayrı okuma/yazma ajan tokenlarıyla (`hermes-observer` salt okunur) çalışacak. |
+| 01.01.2027 | D10 | `K07` yayın kararı kesinleşti: Hüseyin'in onayıyla `https://github.com/Huseyinpehlivan/corememory` MIT lisanslı açık kaynak (`public`) GitHub deposu olarak yayınlandı. |
 
 Her görüşmede kararı, gerekçeyi ve tarihi ekle. Üstteki aşama ile sıradaki konuyu güncelle. Tamamlanan teknik adımlara test veya commit kanıtı ekle.
 
@@ -196,6 +197,7 @@ Her görüşmede kararı, gerekçeyi ve tarihi ekle. Üstteki aşama ile sırada
 | 01.01.2027 | Antigravity | Belge 0.7: Yerel Git (`main`) açıldı, MIT lisanslı `corememory v0.1.0` paketi (`src/corememory`, MCP, CLI, Tree-sitter graf, güvenlik delta, HTML Beyin Haritası) yazıldı ve `pytest` (5/5) + `kontrol.py` doğrulandı. | Pilot projede MCP bağlantısıyla A/B token testi yap veya Hüseyin talimat verirse `02` VPS FastAPI katmanına geç. |
 | 01.01.2027 | Antigravity | Belge 0.8: `corememory` MCP Antigravity'ye kaydedildi; `Agent Head Office` pilotu ölçüldü (62 dosya / 485 sembol / 1,29 sn / ~323 token özet); `v0.2.0` VPS Hub (`127.0.0.1:3015`), `sync_client` ve `deploy/` şablonları `pytest` 6/6 ile doğrulandı. | GitHub özel reposuna push et ve Hermes'e VPS ön kontrol + `3015` port kurulum talimatını gönder. |
 | 01.01.2027 | Antigravity | Belge 0.9: Hermes VPS ön kontrol raporu işlendi; swap doluluğu ve `python3.11` ortamı için sıfır bağımlılıklı Hub (`dependencies=[]`), `selftest` komutu ve `MemorySwapMax=0` sıkılaştırması doğrulandı. | Hüseyin'in `private/public` onayıyla `Huseyinpehlivan/corememory` deposuna push et ve Hermes kurulumunu başlat. |
+| 01.01.2027 | Antigravity | Belge 1.0: README mimari görseli (`assets/corememory-architecture.svg`) eklendi, sızıntı kontrolü yapıldı ve Hüseyin'in onayıyla `Huseyinpehlivan/corememory` public GitHub deposuna yayınlandı. | Hermes ile `memory.pehlivancore.com` VPS servisini kurup ilk canlı `sync-push` testini yap. |
 
 **Yeni sohbet için devam komutu**
 

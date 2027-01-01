@@ -1,5 +1,7 @@
 # CoreMemory — Hibrit Yazılım Beyni | Hybrid Software Brain
 
+![CoreMemory Architecture](assets/corememory-architecture.svg)
+
 **CoreMemory**, çoklu yapay zekâ kodlama ajanları (**Claude Code, Codex, Antigravity, Hermes**) arasında sıfır token maliyetli yapısal kod grafı (`Graphify` yaklaşımı), zamansal oturum ve karar hafızası (`claude-mem` yaklaşımı) ile commit bazlı **Güvenlik ve Kod Tarama Hafızasını** tek bir öz-barındırılan (self-hosted) çekirdekte birleştiren hibrit bir yazılım beynidir.
 
 > **Canlı Durum ve Ortak Devir Kaydı:** Tüm ajanlar için tek resmi ilerleme ve devir kaydı yalnızca [COREMEMORY.md](COREMEMORY.md) ve kurallar [AGENTS.md](AGENTS.md) içinde tutulur.
