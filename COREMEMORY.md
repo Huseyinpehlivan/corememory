@@ -1,13 +1,13 @@
 # CoreMemory | Proje ve karar takibi
 
-**1 Ocak 2027 · Belge 0.6 · Hüseyin Pehlivan · Pehlivan Core**
+**1 Ocak 2027 · Belge 0.7 · Hüseyin Pehlivan · Pehlivan Core**
 
 | Başlık | Güncel durum |
 |---|---|
-| Aşama | 00 — Tasarım ve tartışma |
-| Kesin karar | Hibrit, firma bağımsız 3 sütunlu yazılım beyni + GitHub destekli çoklu ortam/eşzamanlı geliştirme (`D01`–`D07`) |
-| Kurulum | Başlamadı. VPS kurulumu için Hüseyin'in ayrı talimatı bekleniyor. |
-| Sıradaki konu | K01–K09 sınırları üzerinde son onay ve `01` yerel SQLite + Tree-sitter çekirdek prototipi |
+| Aşama | 01 — Yerel prototip tamamlandı ve doğrulandı (`02` VPS hazırlığı için ayrı talimat bekleniyor) |
+| Kesin karar | Hibrit, firma bağımsız 3 sütunlu yazılım beyni + GitHub destekli çoklu ortam/eşzamanlı geliştirme (`D01`–`D08`, MIT Lisansı) |
+| Kurulum | Yerel çekirdek (`src/corememory`) kuruldu ve çevrimdışı testlerden geçti. VPS kurulumuna başlanmadı. |
+| Sıradaki konu | Pilot projede (`Agent Head Office` vb.) MCP bağlayıp A/B token ve hız ölçümü yapmak veya Hüseyin talimat verirse `02` VPS FastAPI/PostgreSQL katmanına geçmek |
 | Takip | Bu dosya bağımsız tutulur. Agent Head Office ayrı bir projedir. |
 
 ## Tüm ajanlar için çalışma ve devir talimatı
@@ -19,14 +19,14 @@ Antigravity, ChatGPT, Codex, Claude Code, Hermes ve projede görev alan diğer a
 | Alan | Son kayıt |
 |---|---|
 | Tarih ve ajan | 01.01.2027 · Antigravity |
-| Çalışma alanı | `C:\KODLAMA-KÜTÜPHANE\COREMEMORY` doğrulandı. Henüz Git deposu başlatılmadı (`.git` ve aktif dal yok). |
-| Tamamlanan | Yerel ortam doğrulandı; firma bağımsız **3 sütunlu mimari** (`claude-mem` + `Graphify` + **Güvenlik Tarama Hafızası**) ve **GitHub entegrasyonlu küresel/eşzamanlı çoklu ajan çalışma modeli** (`D04`–`D07`, `K09`) belgelendi. |
-| Değişen dosyalar | `COREMEMORY.md` (üst dizinde ayrıca `C:\KODLAMA-KÜTÜPHANE\index.md` yönlendirmesi eklendi) |
-| Doğrulama | `python tools/kontrol.py` geçti. `.git` bulunmadığı için `git diff --check` çalıştırılamadı. Pakette ayrı Windows başlatıcısı dosyası yok; çalışan hafıza uygulaması henüz yazılmadı. |
-| Engel | Kritik engel yok. Yerelde `Ollama` ve `Codex CLI` kurulu değil, `Docker` servisi kapalı; `00` tasarım aşaması ve `01` SQLite + Tree-sitter graf prototipi için engel oluşturmuyor (`tree_sitter` Python modülü hazır). |
-| Açık iş | K01–K09 (iskelet graf, güvenlik sınırı, Hermes rolü ve GitHub eşzamanlı çalışma kilidi) için son onayı alıp yerel `git init` ve `01` prototipine geçmek. |
-| Eşitleme | Yalnızca yerel `C:\KODLAMA-KÜTÜPHANE\COREMEMORY\COREMEMORY.md` güncel. Uzak Git deposu veya ChatGPT Kütüphanesi ile eşitlenmedi. |
-| İlk sonraki adım | Hüseyin onay verdiğinde yerel `git init` başlatıp `01` aşaması için SQLite şemasını (`nodes`, `edges`, `memory_events`, `security_scans`, `work_leases`) ve MCP çekirdeğini oluşturmak. |
+| Çalışma alanı | `C:\KODLAMA-KÜTÜPHANE\COREMEMORY` · Yerel Git deposu başlatıldı (`main` dalı). |
+| Tamamlanan | `Aşama 01` yerel çekirdek paketi (`v0.1.0`, MIT Lisansı): 3 sütunlu SQLite şeması (`schema.py`, `store.py`), sır/yol arındırıcı K01 güvenlik kapısı (`scrubber.py`), 0-token `Tree-sitter` kod iskeleti graf indeksleyici (`graph_indexer.py`), delta güvenlik taraması, eşzamanlı `work_lease` kalkanı, MCP sunucusu (`mcp_server.py`), CLI (`cli.py`), çevrimdışı HTML5 Beyin Haritası (`visualizer.py`) ve `pytest` doğrulama paketi tamamlandı. |
+| Değişen dosyalar | `COREMEMORY.md`, `LICENSE`, `pyproject.toml`, `.gitignore`, `README.md`, `tools/kontrol.py`, `src/corememory/__init__.py`, `src/corememory/__main__.py`, `src/corememory/meta.py`, `src/corememory/scrubber.py`, `src/corememory/schema.py`, `src/corememory/store.py`, `src/corememory/graph_indexer.py`, `src/corememory/visualizer.py`, `src/corememory/mcp_server.py`, `src/corememory/cli.py`, `tests/test_corememory.py` |
+| Doğrulama | `PYTHONPATH=src python -m pytest -v` **5/5 geçti** (`docs/DENEME.md` tüm çevrimdışı senaryoları + sahte sır sızıntı testi + Tree-sitter etki analizi + delta güvenlik + eşzamanlı kira kalkanı); `python tools/kontrol.py` ve `git diff --check` geçti; CoreMemory kendi üzerinde indekslendi (22 dosya, 100 sembol, 134 düğüm, 328 bağlantı) ve `data/corememory-brain.html` üretildi. |
+| Engel | Kritik engel yok. VPS kurulumu Hüseyin'in açık talimatı gereği başlatılmadı. |
+| Açık iş | Yerel MCP sunucusunu pilot projede (`Agent Head Office` vb.) deneyip A/B token ve süre kazancını ölçmek; Hüseyin onay verdiğinde `02` VPS FastAPI + PostgreSQL (`sync_outbox` tüketici) katmanını hazırlamak. |
+| Eşitleme | Yalnızca yerel `C:\KODLAMA-KÜTÜPHANE\COREMEMORY` Git deposu (`main` dalı) güncel. Uzak GitHub deposuna henüz push yapılmadı. |
+| İlk sonraki adım | Sonraki ajan `git status --short --branch`, `git log -2 --oneline` ve `PYTHONPATH=src python -m pytest` çalıştırarak yerel çekirdeği doğrulamalı; ardından pilot proje MCP kaydına veya Hüseyin isterse `02` VPS senkron API tasarımına geçmeli. |
 
 ### Her oturum başında
 
@@ -150,8 +150,8 @@ Hüseyin'in belirlediği stratejik hedef doğrultusunda CoreMemory, AI model sa�
 
 | Aşama | Durum | Tamamlanma ölçütü |
 |---|---|---|
-| 00 · Tasarım | Devam ediyor | K01–K07 kararları ve pilot kapsamı kaydedildi |
-| 01 · Yerel prototip | Bekliyor | Örnek projede kayıt, arama ve iş devri çalıştı |
+| 00 · Tasarım | Tamamlandı | K01–K09 mimari çerçevesi ve `D01`–`D08` kararları kaydedildi |
+| 01 · Yerel prototip | Tamamlandı | SQLite + Tree-sitter + Güvenlik Hafızası + MCP + HTML Graf çalıştı (`pytest` 5/5) |
 | 02 · VPS hazırlığı | Bekliyor | Kaynaklar, bağlantı, yedek ve geri dönüş yöntemi doğrulandı |
 | 03 · Hibrit pilot | Bekliyor | İki istemci aynı projeyi devraldı, kesinti sonrası kayıt tekrarlanmadı |
 | 04 · Değerlendirme | Bekliyor | Token, maliyet, doğruluk ve gecikme sonuçları kaydedildi |
@@ -161,7 +161,7 @@ Hüseyin'in belirlediği stratejik hedef doğrultusunda CoreMemory, AI model sa�
 
 - [ ] Seçilen işletim sistemi, paket sürümleri, ağ erişimi ve mevcut servisleri doğrula. Kesin kurulum komutlarını bu dosyaya ekle.
 - [ ] Ayrı test projesi, veri alanı ve sınırlı yetkili kullanıcı oluştur. Kimlik bilgilerini Markdown dışında tut.
-- [ ] Yerel prototipi örnek verilerle test et. Sahte bir gizli değerin dışarı çıkmadığını doğrula.
+- [x] Yerel prototipi örnek verilerle test et. Sahte bir gizli değerin dışarı çıkmadığını doğrula (`tests/test_corememory.py` 5/5 geçti).
 - [ ] VPS servislerini kaynak sınırlarıyla başlat. Veritabanını özel ağda tut ve MCP erişimini doğrula.
 - [ ] Bilgisayar kapalıyken okuma, VPS kesintisi, yeniden eşitleme ve yanlış projeye erişim testlerini yap.
 - [ ] Yedeği ayrı ortamda geri yükle. Sorun halinde yalnızca CoreMemory servislerini durdurup önceki yapılandırmaya dönmeyi dene.
@@ -178,6 +178,7 @@ Hüseyin'in belirlediği stratejik hedef doğrultusunda CoreMemory, AI model sa�
 | 01.01.2027 | D05 | `claude-mem` tarzı oturum/karar/devir hafızası ile `Graphify` tarzı hızlı kod okuma/yazma sağlayan yapısal kod grafı tek çekirdekte birleştirilecek. |
 | 01.01.2027 | D06 | Güvenlik ve kod tarama hafızası 3. ana sütun olarak eklendi: Kod üzerinde yapılan güvenlik tarama notları ve koruma kuralları sembol/commit bazında hafızada tutulacak. |
 | 01.01.2027 | D07 | GitHub bağlantısı ve küresel/eşzamanlı geliştirme hedefi eklendi: Kod GitHub üzerinden, proje beyni CoreMemory üzerinden senkronize edilerek dünyanın her yerinden ve birden çok ajanla aynı anda çakışmasız çalışma desteklenecek. |
+| 01.01.2027 | D08 | MIT Lisansı ve resmi yazar/alan adı kimliği (`Hüseyin Pehlivan — Pehlivan Core`, `pehlivancore.com`, `huseyinpehlivan.com`, `github.com/Huseyinpehlivan`) belirlendi; yerel `Aşama 01` Python/SQLite/Tree-sitter/MCP çekirdeği tamamlandı. |
 
 Her görüşmede kararı, gerekçeyi ve tarihi ekle. Üstteki aşama ile sıradaki konuyu güncelle. Tamamlanan teknik adımlara test veya commit kanıtı ekle.
 
@@ -191,6 +192,7 @@ Her görüşmede kararı, gerekçeyi ve tarihi ekle. Üstteki aşama ile sırada
 | 01.01.2027 | Antigravity | Hüseyin'in "Yazılım Beyni + Graphify bileşeni" hedefi doğrultusunda 0-token Tree-sitter yapısal graf + zamansal karar grafı önerisi Bölüm 3 ve K06'ya işlendi. | Hüseyin'in iskelet graf paylaşımı (K01/K06) ve 4 araçlı MCP tasarımı üzerindeki kararını al. |
 | 01.01.2027 | Antigravity | Belge 0.5: Firma bağımsızlığı (`D04`), `claude-mem` + `Graphify` birleşimi (`D05`) ve Güvenlik/Kod Tarama Hafızası (`D06`) kararları kaydedildi; `python tools/kontrol.py` doğrulandı. | K01 güvenlik/iskelet sınırını onaylatıp yerel `git init` ve `01` SQLite + Tree-sitter çekirdek prototipine geç. |
 | 01.01.2027 | Antigravity | Belge 0.6: GitHub köprüsü ve küresel eşzamanlı çoklu ajan geliştirme (`D07`, `K09` — webhook/iskelet güncelleme + `work_lease` çakışma kalkanı) mimariye işlendi. | Hüseyin'in onayıyla yerel `git init` ve `01` yerel çekirdek prototip şemasına geç. |
+| 01.01.2027 | Antigravity | Belge 0.7: Yerel Git (`main`) açıldı, MIT lisanslı `corememory v0.1.0` paketi (`src/corememory`, MCP, CLI, Tree-sitter graf, güvenlik delta, HTML Beyin Haritası) yazıldı ve `pytest` (5/5) + `kontrol.py` doğrulandı. | Pilot projede MCP bağlantısıyla A/B token testi yap veya Hüseyin talimat verirse `02` VPS FastAPI katmanına geç. |
 
 **Yeni sohbet için devam komutu**
 

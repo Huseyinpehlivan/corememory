@@ -10,3 +10,8 @@ __pycache__/
 .local/
 data/
 backups/
+.pytest_cache/
+build/
+dist/
+*.egg-info/
+src/*.egg-info/

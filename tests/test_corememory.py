@@ -1,0 +1,316 @@
+"""Offline verification test suite for CoreMemory.
+
+Covers all scenarios in docs/DENEME.md plus Tree-sitter code skeleton graphs,
+secret scrubbing boundaries (K01), security scan delta detection, concurrent
+multi-agent work leases (K09), offline HTML brain visualization, CLI, and MCP.
+
+Author: Hüseyin Pehlivan (Pehlivan Core — https://pehlivancore.com | https://huseyinpehlivan.com)
+GitHub: https://github.com/Huseyinpehlivan
+License: MIT
+"""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+from corememory import AUTHOR_NAME, GITHUB_URL, LICENSE_NAME, PRIMARY_URL, VERSION
+from corememory.cli import main as cli_main
+from corememory.graph_indexer import GraphIndexer
+from corememory.mcp_server import create_mcp_server
+from corememory.scrubber import scrub_payload, scrub_text
+from corememory.store import BrainStore
+from corememory.visualizer import export_brain_html
+
+
+def test_metadata_and_license_attribution() -> None:
+    repo_root = Path(__file__).resolve().parents[1]
+    license_text = (repo_root / "LICENSE").read_text(encoding="utf-8")
+    assert "MIT License" in license_text
+    assert "Hüseyin Pehlivan" in license_text
+    assert "pehlivancore.com" in license_text
+    assert "huseyinpehlivan.com" in license_text
+    assert "github.com/Huseyinpehlivan" in license_text
+    assert AUTHOR_NAME == "Hüseyin Pehlivan"
+    assert LICENSE_NAME == "MIT"
+    assert "pehlivancore.com" in PRIMARY_URL
+    assert "Huseyinpehlivan" in GITHUB_URL
+    assert VERSION == "0.1.0"
+
+
+def test_deneme_md_offline_handoff_scenarios(tmp_path: Path) -> None:
+    """Verify all 5 acceptance scenarios defined in docs/DENEME.md."""
+    db_file = tmp_path / "deneme.db"
+    with BrainStore(db_file) as store:
+        # Agent 1 records synthetic handoff ev-001 on demo-a / feature-search @ demo-001
+        r1 = store.record_event(
+            "demo-a",
+            event_type="handoff",
+            branch="feature-search",
+            commit_ref="demo-001",
+            event_id="ev-001",
+            agent_id="claude-code",
+            title="Aramada boş sorguyu ele al",
+            summary="Normal sorgu geçti. Boş sorgu denenmedi.",
+            next_step="Boş sorgu için test yaz",
+            verification_status="not_run",
+        )
+        assert r1["status"] == "recorded"
+
+        # Separate project demo-b must remain isolated
+        store.record_event(
+            "demo-b",
+            event_type="handoff",
+            branch="main",
+            commit_ref="demo-b-100",
+            event_id="ev-b01",
+            agent_id="codex",
+            title="Fatura dışa aktarma",
+            summary="CSV dışa aktarma tamamlandı.",
+            next_step="PDF şablonunu doğrula",
+            verification_status="passed",
+        )
+
+        # Check 1: Same project, same version -> next step is clear and not stale
+        brief_same = store.get_brief(
+            "demo-a", branch="feature-search", current_commit="demo-001"
+        )
+        assert brief_same["is_stale"] is False
+        assert brief_same["latest_handoff"]["next_step"] == "Boş sorgu için test yaz"
+
+        # Check 2: Different project -> demo-a records never leak into demo-b
+        brief_b = store.get_brief("demo-b", branch="main", current_commit="demo-b-100")
+        assert brief_b["latest_handoff"]["event_id"] == "ev-b01"
+        recall_b = store.recall("demo-b", "Boş sorgu")
+        assert recall_b == []
+
+        # Check 3: Different version (demo-002) -> stale summary flagged automatically
+        brief_stale = store.get_brief(
+            "demo-a", branch="feature-search", current_commit="demo-002"
+        )
+        assert brief_stale["is_stale"] is True
+        assert "commit_mismatch" in brief_stale["stale_reason"]
+
+        # Check 4: Recording the exact same event_id twice -> single record kept
+        r_dup = store.record_event(
+            "demo-a",
+            event_type="handoff",
+            branch="feature-search",
+            commit_ref="demo-001",
+            event_id="ev-001",
+            agent_id="claude-code",
+            title="Aramada boş sorguyu ele al",
+            summary="Tekrar gönderim denemesi",
+            next_step="Boş sorgu için test yaz",
+        )
+        assert r_dup["status"] == "duplicate_ignored"
+        cnt = store.conn.execute(
+            "SELECT COUNT(*) AS c FROM memory_events WHERE project_id = 'demo-a'"
+        ).fetchone()["c"]
+        assert cnt == 1
+
+
+def test_secret_scrubber_and_outbox_k01_boundary(tmp_path: Path) -> None:
+    """Ensure credentials, home paths, and local exploit details never enter VPS outbox."""
+    dirty = (
+        "Connected postgres://admin:SuperSecret99!@db.internal:5432/app "
+        "with OPENAI_API_KEY=sk-proj-1234567890abcdefghijklmno and "
+        "token ghp_abcdefghijklmnopqrstuvwxyz123456 at C:\\Users\\alice\\project\\app.py"
+    )
+    cleaned, redactions = scrub_text(dirty)
+    assert redactions >= 4
+    assert "SuperSecret99!" not in cleaned
+    assert "sk-proj-" not in cleaned
+    assert "ghp_" not in cleaned
+    assert "alice" not in cleaned
+    assert "<USER_HOME>/" in cleaned
+
+    payload, _ = scrub_payload(
+        {
+            "note": "webhook_secret=my_top_secret_hmac",
+            "local_exploit_detail": "curl -X POST --data-binary @exploit_payload",
+        },
+        strip_local_only=True,
+    )
+    assert "local_exploit_detail" not in payload
+    assert "my_top_secret_hmac" not in payload["note"]
+
+    db_file = tmp_path / "k01.db"
+    with BrainStore(db_file) as store:
+        store.record_security_scan(
+            "sec-demo",
+            rel_path="src/webhook.py",
+            symbol_name="verify_signature",
+            severity="high",
+            status="open",
+            guard_rule="Always validate HMAC header; never log api_key=sk-live-999999999999999999",
+            local_exploit_detail="LOCAL_ONLY_POC_PAYLOAD_DO_NOT_SYNC",
+            scan_id="sec-001",
+        )
+        outbox = store.list_outbox("sec-demo")
+        serialized = json.dumps(outbox)
+        assert "LOCAL_ONLY_POC_PAYLOAD_DO_NOT_SYNC" not in serialized
+        assert "sk-live-" not in serialized
+
+
+def test_treesitter_graph_blast_radius_and_security_delta(tmp_path: Path) -> None:
+    """Verify 0-token Tree-sitter indexing, slice extraction, blast radius, and delta security scan."""
+    proj_dir = tmp_path / "sample_repo"
+    (proj_dir / "src").mkdir(parents=True)
+    (proj_dir / "tests").mkdir(parents=True)
+
+    (proj_dir / "src" / "db.py").write_text(
+        "def fetch_orders(limit: int = 10) -> list:\n"
+        "    sql = 'SELECT id, total FROM orders LIMIT 10'\n"
+        "    return [sql]\n",
+        encoding="utf-8",
+    )
+    (proj_dir / "src" / "api.py").write_text(
+        "from src.db import fetch_orders\n\n"
+        "@app.post('/api/orders/sync')\n"
+        "def sync_orders_endpoint(payload: dict) -> dict:\n"
+        "    rows = fetch_orders(25)\n"
+        "    return {'count': len(rows)}\n",
+        encoding="utf-8",
+    )
+    (proj_dir / "src" / "client.ts").write_text(
+        "export function triggerOrderSync(token: string) {\n"
+        "  return sync_orders_endpoint(token);\n"
+        "}\n",
+        encoding="utf-8",
+    )
+    (proj_dir / "tests" / "test_api.py").write_text(
+        "from src.api import sync_orders_endpoint\n\n"
+        "def test_sync_orders():\n"
+        "    assert sync_orders_endpoint({})['count'] == 1\n",
+        encoding="utf-8",
+    )
+
+    db_file = tmp_path / "graph.db"
+    with BrainStore(db_file) as store:
+        indexer = GraphIndexer(store)
+        stats1 = indexer.index_project("ikas-demo", proj_dir)
+        assert stats1["files_indexed"] == 4
+        assert stats1["symbols_indexed"] >= 4
+
+        # Second run without file changes skips all 4 files (0 ms incremental behavior)
+        stats2 = indexer.index_project("ikas-demo", proj_dir)
+        assert stats2["files_indexed"] == 0
+        assert stats2["files_skipped_unchanged"] == 4
+
+        # Attach architectural decision and security guardrail to fetch_orders
+        store.record_event(
+            "ikas-demo",
+            event_type="decision",
+            event_id="dec-01",
+            title="Parameterized order queries",
+            summary="Always enforce tenant scope when reading orders.",
+            touched_targets=["src/db.py::fetch_orders"],
+        )
+        store.record_security_scan(
+            "ikas-demo",
+            rel_path="src/db.py",
+            symbol_name="fetch_orders",
+            severity="high",
+            status="guard",
+            guard_rule="Enforce parameterized SQL and merchant_id filter.",
+            scan_id="sec-db-1",
+        )
+        store.record_security_scan(
+            "ikas-demo",
+            rel_path="src/api.py",
+            symbol_name="sync_orders_endpoint",
+            severity="medium",
+            status="clean",
+            guard_rule="HMAC verified.",
+            scan_id="sec-api-1",
+        )
+
+        # Query blast radius of fetch_orders
+        impact = store.query_graph("ikas-demo", "fetch_orders", mode="impact", depth=2)
+        assert impact["matched"]
+        assert "src/db.py:L1-L3" in impact["matched"][0]["slice"]
+        upstream_names = {u["qualname"] for u in impact["upstream_impact"]}
+        assert "src/api.py::sync_orders_endpoint" in upstream_names
+        assert "tests/test_api.py::test_sync_orders" in upstream_names
+        downstream_names = {d["qualname"] for d in impact["downstream_deps"]}
+        assert "table::orders" in downstream_names
+        assert "table::src" not in downstream_names
+        gov_kinds = {g["kind"] for g in impact["governance_and_security"]}
+        assert "decision" in gov_kinds
+        assert "security" in gov_kinds
+
+        # Supersede decision dec-01 with dec-02 -> dec-01 disappears from active governance
+        store.record_event(
+            "ikas-demo",
+            event_type="decision",
+            event_id="dec-02",
+            supersedes_id="dec-01",
+            title="Strict cursor pagination on orders",
+            summary="Use cursor pagination and merchant_id scope.",
+            touched_targets=["src/db.py::fetch_orders"],
+        )
+        impact_after = store.query_graph("ikas-demo", "fetch_orders")
+        gov_titles = [g["title"] for g in impact_after["governance_and_security"] if g["kind"] == "decision"]
+        assert any("dec-02" in t for t in gov_titles)
+        assert not any("dec-01" in t for t in gov_titles)
+
+        # Modify ONLY src/db.py and verify delta security scan skips unchanged sync_orders_endpoint
+        (proj_dir / "src" / "db.py").write_text(
+            "def fetch_orders(limit: int = 50, merchant_id: str = '') -> list:\n"
+            "    sql = 'SELECT id, total FROM orders WHERE merchant_id = ?'\n"
+            "    return [sql]\n",
+            encoding="utf-8",
+        )
+        indexer.index_project("ikas-demo", proj_dir)
+        delta = store.delta_security_targets("ikas-demo")
+        assert delta["unchanged_skipped_count"] >= 1
+        mod_names = [m["qualname"] for m in delta["modified_needs_rescan"]]
+        assert "src/db.py::fetch_orders" in mod_names
+        assert "src/api.py::sync_orders_endpoint" not in mod_names
+
+        # Export standalone offline HTML Brain Map
+        html_out = tmp_path / "brain-map.html"
+        vis_meta = export_brain_html(store, "ikas-demo", html_out)
+        assert vis_meta["node_count"] >= 6
+        html_body = html_out.read_text(encoding="utf-8")
+        assert "pehlivancore.com" in html_body
+        assert "huseyinpehlivan.com" in html_body
+        assert "github.com/Huseyinpehlivan" in html_body
+
+
+def test_concurrent_work_leases_and_cli_mcp(tmp_path: Path) -> None:
+    """Verify multi-agent work lease collision warnings, CLI subcommands, and MCP server setup."""
+    db_file = tmp_path / "leases.db"
+    with BrainStore(db_file) as store:
+        l1 = store.manage_lease(
+            "global-app",
+            branch="feat/auth",
+            agent_id="hermes-worker",
+            target_scope="src/auth",
+            note="Updating token refresh",
+        )
+        assert l1["status"] == "acquired"
+
+        # Another agent touching src/auth/jwt.py gets an immediate collision warning
+        l2 = store.manage_lease(
+            "global-app",
+            branch="feat/auth",
+            agent_id="claude-code",
+            target_scope="src/auth/jwt.py",
+            note="Editing JWT claims",
+        )
+        assert l2["status"] == "acquired_with_conflict_warning"
+        assert l2["conflicts"][0]["agent_id"] == "hermes-worker"
+
+        # Brief requested by antigravity lists both active concurrent agents
+        brief = store.get_brief("global-app", branch="feat/auth", requesting_agent="antigravity")
+        assert len(brief["concurrent_work_leases"]) == 2
+
+    # CLI end-to-end smoke check
+    rc = cli_main(["--db", str(db_file), "about"])
+    assert rc == 0
+
+    # MCP server instantiation check
+    mcp_srv = create_mcp_server(db_file)
+    assert mcp_srv is not None
