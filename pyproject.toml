@@ -30,13 +30,14 @@ classifiers = [
     "Topic :: Software Development :: Libraries :: Application Frameworks",
     "Topic :: Security",
 ]
-dependencies = [
+dependencies = []
+
+[project.optional-dependencies]
+local = [
     "mcp>=1.0.0",
     "pydantic>=2.0.0",
     "tree-sitter>=0.22.0",
 ]
-
-[project.optional-dependencies]
 grammars = [
     "tree-sitter-python>=0.23.0",
     "tree-sitter-javascript>=0.23.0",

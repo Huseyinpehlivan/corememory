@@ -45,6 +45,7 @@ def build_parser() -> argparse.ArgumentParser:
     sub = parser.add_subparsers(dest="command", required=True)
 
     sub.add_parser("about", help="Show CoreMemory license, author, and domain metadata")
+    sub.add_parser("selftest", help="Run zero-dependency built-in self-test (ideal for VPS preflight)")
     sub.add_parser("mcp", help="Start the CoreMemory stdio MCP server")
 
     p_idx = sub.add_parser("index", help="Index a codebase with zero-token Tree-sitter skeleton parser")
@@ -145,6 +146,48 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.command == "about":
         _print_json(metadata_dict())
+        return 0
+
+    if args.command == "selftest":
+        import tempfile
+        import threading
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            tpath = Path(tmpdir)
+            local_db = tpath / "local.db"
+            hub_db = tpath / "hub.db"
+            with BrainStore(local_db) as st:
+                st.record_event(
+                    "selftest",
+                    event_type="handoff",
+                    event_id="st-01",
+                    title="VPS selftest handoff",
+                    summary="Verify secret scrub api_key=sk-test-123456789012345678",
+                    next_step="Ready for production",
+                    verification_status="passed",
+                )
+            hub = create_hub_server(
+                host="127.0.0.1",
+                port=0,
+                db_path=hub_db,
+                writer_tokens="writer:st_w_tok",
+                reader_tokens="hermes-observer:st_r_tok",
+            )
+            port = hub.server_address[1]
+            th = threading.Thread(target=hub.serve_forever, daemon=True)
+            th.start()
+            try:
+                w_cli = HybridSyncClient(hub_url=f"http://127.0.0.1:{port}", token="st_w_tok")
+                with BrainStore(local_db) as st:
+                    w_cli.push_pending(st, project_id="selftest", include_skeleton=False)
+                r_cli = HybridSyncClient(hub_url=f"http://127.0.0.1:{port}", token="st_r_tok")
+                brief = r_cli.fetch_remote_brief("selftest")
+                assert "sk-test-" not in json.dumps(brief), "Secret scrubber failed"
+                assert brief["latest_handoff"]["event_id"] == "st-01", "Handoff sync failed"
+            finally:
+                hub.shutdown()
+                hub.server_close()
+        _print_json({"status": "selftest_passed", **metadata_dict()})
         return 0
 
     if args.command == "mcp":

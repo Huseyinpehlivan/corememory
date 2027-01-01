@@ -13,8 +13,10 @@ ExecStart=/home/hermes/agent-work/corememory/.venv/bin/python -m corememory --db
 Restart=on-failure
 RestartSec=5
 
-# Resource & security isolation (protects 3010 aifeed & 3011 ikas-seo)
-MemoryMax=1536M
+# Resource & security isolation (protects 3010 aifeed & 3011 ikas-seo; MemorySwapMax=0 avoids full VPS swap)
+MemoryHigh=384M
+MemoryMax=768M
+MemorySwapMax=0
 CPUQuota=100%
 NoNewPrivileges=true
 PrivateTmp=true
