@@ -11,7 +11,7 @@ from __future__ import annotations
 
 APP_NAME = "CoreMemory"
 APP_SLUG = "corememory"
-VERSION = "0.1.0"
+VERSION = "0.2.0"
 LICENSE_NAME = "MIT"
 
 AUTHOR_NAME = "Hüseyin Pehlivan"

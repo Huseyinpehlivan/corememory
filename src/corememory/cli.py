@@ -14,9 +14,11 @@ from pathlib import Path
 from typing import Any
 
 from .graph_indexer import GraphIndexer
+from .hub_server import create_hub_server
 from .mcp_server import create_mcp_server, default_db_path
 from .meta import attribution_line, metadata_dict
 from .store import BrainStore
+from .sync_client import HybridSyncClient
 from .visualizer import export_brain_html
 
 
@@ -116,6 +118,23 @@ def build_parser() -> argparse.ArgumentParser:
     p_out.add_argument("--project", default="")
     p_out.add_argument("--limit", type=int, default=25)
 
+    p_hub = sub.add_parser("hub", help="Start CoreMemory Hybrid VPS Hub HTTP server (default 127.0.0.1:3015)")
+    p_hub.add_argument("--host", default="127.0.0.1")
+    p_hub.add_argument("--port", type=int, default=3015)
+
+    p_push = sub.add_parser("sync-push", help="Push pending sanitized local outbox & skeleton graph to VPS Hub")
+    p_push.add_argument("--project", default="")
+    p_push.add_argument("--url", default="")
+    p_push.add_argument("--token", default="")
+    p_push.add_argument("--no-skeleton", action="store_true")
+
+    p_rbrief = sub.add_parser("remote-brief", help="Fetch project brief from remote VPS Hub")
+    p_rbrief.add_argument("project_id")
+    p_rbrief.add_argument("--branch", default="main")
+    p_rbrief.add_argument("--commit", default="")
+    p_rbrief.add_argument("--url", default="")
+    p_rbrief.add_argument("--token", default="")
+
     return parser
 
 
@@ -131,6 +150,27 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "mcp":
         server = create_mcp_server(db_path)
         server.run()
+        return 0
+
+    if args.command == "hub":
+        srv = create_hub_server(host=args.host, port=args.port, db_path=db_path)
+        sys.stdout.write(
+            f"{attribution_line()}\nCoreMemory Hub listening on http://{args.host}:{args.port}\n"
+        )
+        sys.stdout.flush()
+        try:
+            srv.serve_forever()
+        except KeyboardInterrupt:
+            srv.server_close()
+        return 0
+
+    if args.command == "remote-brief":
+        client = HybridSyncClient(hub_url=args.url or None, token=args.token or None)
+        _print_json(
+            client.fetch_remote_brief(
+                args.project_id, branch=args.branch, current_commit=args.commit
+            )
+        )
         return 0
 
     with BrainStore(db_path) as store:
@@ -204,6 +244,15 @@ def main(argv: list[str] | None = None) -> int:
             _print_json(export_brain_html(store, args.project_id, args.out))
         elif args.command == "outbox":
             _print_json(store.list_outbox(project_id=args.project or None, limit=args.limit))
+        elif args.command == "sync-push":
+            client = HybridSyncClient(hub_url=args.url or None, token=args.token or None)
+            _print_json(
+                client.push_pending(
+                    store,
+                    project_id=args.project or None,
+                    include_skeleton=not args.no_skeleton,
+                )
+            )
 
     return 0
 

@@ -1,0 +1,23 @@
+[Unit]
+Description=CoreMemory Hybrid Software Brain Hub (pehlivancore.com)
+After=network.target
+
+[Service]
+Type=simple
+User=hermes
+Group=hermes
+WorkingDirectory=/home/hermes/agent-work/corememory
+EnvironmentFile=/home/hermes/agent-work/corememory/.env
+Environment=PYTHONPATH=/home/hermes/agent-work/corememory/src
+ExecStart=/home/hermes/agent-work/corememory/.venv/bin/python -m corememory --db /home/hermes/agent-work/corememory/data/corememory.db hub --host 127.0.0.1 --port 3015
+Restart=on-failure
+RestartSec=5
+
+# Resource & security isolation (protects 3010 aifeed & 3011 ikas-seo)
+MemoryMax=1536M
+CPUQuota=100%
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

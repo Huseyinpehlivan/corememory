@@ -35,7 +35,7 @@ def test_metadata_and_license_attribution() -> None:
     assert LICENSE_NAME == "MIT"
     assert "pehlivancore.com" in PRIMARY_URL
     assert "Huseyinpehlivan" in GITHUB_URL
-    assert VERSION == "0.1.0"
+    assert VERSION == "0.2.0"
 
 
 def test_deneme_md_offline_handoff_scenarios(tmp_path: Path) -> None:
@@ -314,3 +314,126 @@ def test_concurrent_work_leases_and_cli_mcp(tmp_path: Path) -> None:
     # MCP server instantiation check
     mcp_srv = create_mcp_server(db_file)
     assert mcp_srv is not None
+
+
+def test_hybrid_vps_hub_sync_rbac_and_github_webhook(tmp_path: Path) -> None:
+    """Verify end-to-end Monster PC -> VPS Hub sync, read-only Hermes observer RBAC, and GitHub HMAC webhook."""
+    import hashlib
+    import hmac
+    import threading
+    import urllib.error
+    import urllib.request
+
+    from corememory.hub_server import create_hub_server
+    from corememory.sync_client import HybridSyncClient
+
+    local_db = tmp_path / "monster_local.db"
+    vps_db = tmp_path / "hermes_vps.db"
+
+    sample_repo = tmp_path / "mini_proj"
+    sample_repo.mkdir()
+    (sample_repo / "service.py").write_text(
+        "def process_payment(amount: int) -> bool:\n    return amount > 0\n",
+        encoding="utf-8",
+    )
+
+    with BrainStore(local_db) as lstore:
+        GraphIndexer(lstore).index_project("pay-core", sample_repo)
+        lstore.record_event(
+            "pay-core",
+            event_type="handoff",
+            branch="main",
+            commit_ref="abc1234",
+            event_id="ev-sync-1",
+            agent_id="antigravity",
+            title="Payment validation ready",
+            summary="Positive amount check added with api_key=sk-secret-999999999999999999",
+            next_step="Add refund edge-case test",
+            verification_status="passed",
+            touched_targets=["service.py::process_payment"],
+        )
+        lstore.record_security_scan(
+            "pay-core",
+            rel_path="service.py",
+            symbol_name="process_payment",
+            severity="critical",
+            status="guard",
+            guard_rule="Enforce integer cents and idempotency key",
+            local_exploit_detail="LOCAL_EXPLOIT_TRACE_NEVER_LEAVE_PC",
+            scan_id="sec-pay-1",
+        )
+
+    hub = create_hub_server(
+        host="127.0.0.1",
+        port=0,
+        db_path=vps_db,
+        writer_tokens="antigravity:tok_writer_test_123",
+        reader_tokens="hermes-observer:tok_reader_test_456",
+        github_webhook_secret="gh_hook_secret_789",
+    )
+    port = hub.server_address[1]
+    base_url = f"http://127.0.0.1:{port}"
+    thread = threading.Thread(target=hub.serve_forever, daemon=True)
+    thread.start()
+
+    try:
+        # 1. Monster PC pushes outbox + zero-code skeleton graph to VPS Hub
+        writer_client = HybridSyncClient(hub_url=base_url, token="tok_writer_test_123")
+        with BrainStore(local_db) as lstore:
+            sync_res = writer_client.push_pending(lstore, project_id="pay-core")
+            assert sync_res["status"] == "synced"
+            assert sync_res["hub_response"]["skeleton_nodes_upserted"] >= 2
+
+            # Re-pushing after sync has 0 pending items (no duplicate explosion)
+            sync_again = writer_client.push_pending(lstore, project_id="pay-core", include_skeleton=False)
+            assert sync_again["status"] == "nothing_to_sync"
+
+        # 2. Read-only Hermes Observer reads brief & blast-radius graph while Monster PC DB is closed!
+        observer_client = HybridSyncClient(hub_url=base_url, token="tok_reader_test_456")
+        remote_brief = observer_client.fetch_remote_brief("pay-core", branch="main", current_commit="abc1234")
+        assert remote_brief["is_stale"] is False
+        assert remote_brief["latest_handoff"]["next_step"] == "Add refund edge-case test"
+        assert "sk-secret-" not in json.dumps(remote_brief)
+
+        remote_graph = observer_client.fetch_remote_graph("pay-core", "process_payment")
+        assert remote_graph["matched"]
+        assert "service.py:L1-L2" in remote_graph["matched"][0]["slice"]
+
+        # Confirm local_exploit_detail NEVER arrived on VPS database
+        with BrainStore(vps_db) as rstore:
+            sec_row = rstore.conn.execute(
+                "SELECT local_exploit_detail, guard_rule FROM security_scans WHERE scan_id = 'sec-pay-1'"
+            ).fetchone()
+            assert sec_row["local_exploit_detail"] == ""
+            assert "idempotency" in sec_row["guard_rule"]
+
+        # 3. Read-only Hermes Observer MUST receive 403 Forbidden if attempting to push/write
+        denied_code = 0
+        try:
+            observer_client._request("POST", "/api/v1/sync/push", {"items": []})
+        except urllib.error.HTTPError as exc:
+            denied_code = exc.code
+        assert denied_code == 403
+
+        # 4. HMAC-verified GitHub push webhook updates VPS commit state
+        gh_body = json.dumps(
+            {
+                "ref": "refs/heads/main",
+                "after": "def567890123456",
+                "repository": {"name": "pay-core", "html_url": "https://github.com/Huseyinpehlivan/pay-core"},
+                "head_commit": {"message": "Add refund handler"},
+            }
+        ).encode("utf-8")
+        sig = "sha256=" + hmac.new(b"gh_hook_secret_789", gh_body, hashlib.sha256).hexdigest()
+        req = urllib.request.Request(
+            f"{base_url}/api/v1/webhook/github",
+            data=gh_body,
+            headers={"Content-Type": "application/json", "X-Hub-Signature-256": sig},
+            method="POST",
+        )
+        with urllib.request.urlopen(req, timeout=5) as resp:
+            hook_data = json.loads(resp.read().decode("utf-8"))
+            assert hook_data["status"] == "webhook_processed"
+    finally:
+        hub.shutdown()
+        hub.server_close()

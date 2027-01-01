@@ -1,0 +1,22 @@
+services:
+  corememory-hub:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    container_name: corememory-hub
+    restart: unless-stopped
+    env_file:
+      - ../.env
+    ports:
+      - "127.0.0.1:3015:3015"
+    volumes:
+      - ../data:/app/data
+    mem_limit: 1536m
+    cpus: 1.0
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:3015/healthz', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3

@@ -11,6 +11,7 @@ root = Path(__file__).resolve().parents[1]
 files = [
     "README.md",
     "LICENSE",
+    ".env.example",
     "pyproject.toml",
     "COREMEMORY.md",
     "AGENTS.md",
@@ -25,6 +26,11 @@ files = [
     "src/corememory/store.py",
     "src/corememory/graph_indexer.py",
     "src/corememory/mcp_server.py",
+    "src/corememory/hub_server.py",
+    "src/corememory/sync_client.py",
+    "deploy/systemd/corememory.service",
+    "deploy/nginx/memory.pehlivancore.com.conf",
+    "deploy/docker-compose.yml",
 ]
 errors = []
 for name in files:
