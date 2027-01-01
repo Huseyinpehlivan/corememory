@@ -28,7 +28,7 @@ def load_local_dotenv(dotenv_path: Path | None = None) -> dict[str, str]:
     loaded: dict[str, str] = {}
     if not candidate.is_file():
         return loaded
-    for raw_line in candidate.read_text(encoding="utf-8", errors="replace").splitlines():
+    for raw_line in candidate.read_text(encoding="utf-8-sig", errors="replace").splitlines():
         line = raw_line.strip()
         if not line or line.startswith("#") or "=" not in line:
             continue
