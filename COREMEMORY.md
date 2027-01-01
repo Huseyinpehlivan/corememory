@@ -1,0 +1,197 @@
+# CoreMemory | Proje ve karar takibi
+
+**1 Ocak 2027 · Belge 0.6 · Hüseyin Pehlivan · Pehlivan Core**
+
+| Başlık | Güncel durum |
+|---|---|
+| Aşama | 00 — Tasarım ve tartışma |
+| Kesin karar | Hibrit, firma bağımsız 3 sütunlu yazılım beyni + GitHub destekli çoklu ortam/eşzamanlı geliştirme (`D01`–`D07`) |
+| Kurulum | Başlamadı. VPS kurulumu için Hüseyin'in ayrı talimatı bekleniyor. |
+| Sıradaki konu | K01–K09 sınırları üzerinde son onay ve `01` yerel SQLite + Tree-sitter çekirdek prototipi |
+| Takip | Bu dosya bağımsız tutulur. Agent Head Office ayrı bir projedir. |
+
+## Tüm ajanlar için çalışma ve devir talimatı
+
+Antigravity, ChatGPT, Codex, Claude Code, Hermes ve projede görev alan diğer ajanlar bu dosyayı ortak çalışma kaydı olarak kullanır. Proje kökünde tek bir COREMEMORY.md tut. Ajan başına ayrı kopya oluşturma.
+
+### Güncel devir özeti
+
+| Alan | Son kayıt |
+|---|---|
+| Tarih ve ajan | 01.01.2027 · Antigravity |
+| Çalışma alanı | `C:\KODLAMA-KÜTÜPHANE\COREMEMORY` doğrulandı. Henüz Git deposu başlatılmadı (`.git` ve aktif dal yok). |
+| Tamamlanan | Yerel ortam doğrulandı; firma bağımsız **3 sütunlu mimari** (`claude-mem` + `Graphify` + **Güvenlik Tarama Hafızası**) ve **GitHub entegrasyonlu küresel/eşzamanlı çoklu ajan çalışma modeli** (`D04`–`D07`, `K09`) belgelendi. |
+| Değişen dosyalar | `COREMEMORY.md` (üst dizinde ayrıca `C:\KODLAMA-KÜTÜPHANE\index.md` yönlendirmesi eklendi) |
+| Doğrulama | `python tools/kontrol.py` geçti. `.git` bulunmadığı için `git diff --check` çalıştırılamadı. Pakette ayrı Windows başlatıcısı dosyası yok; çalışan hafıza uygulaması henüz yazılmadı. |
+| Engel | Kritik engel yok. Yerelde `Ollama` ve `Codex CLI` kurulu değil, `Docker` servisi kapalı; `00` tasarım aşaması ve `01` SQLite + Tree-sitter graf prototipi için engel oluşturmuyor (`tree_sitter` Python modülü hazır). |
+| Açık iş | K01–K09 (iskelet graf, güvenlik sınırı, Hermes rolü ve GitHub eşzamanlı çalışma kilidi) için son onayı alıp yerel `git init` ve `01` prototipine geçmek. |
+| Eşitleme | Yalnızca yerel `C:\KODLAMA-KÜTÜPHANE\COREMEMORY\COREMEMORY.md` güncel. Uzak Git deposu veya ChatGPT Kütüphanesi ile eşitlenmedi. |
+| İlk sonraki adım | Hüseyin onay verdiğinde yerel `git init` başlatıp `01` aşaması için SQLite şemasını (`nodes`, `edges`, `memory_events`, `security_scans`, `work_leases`) ve MCP çekirdeğini oluşturmak. |
+
+### Her oturum başında
+
+1. Proje kökündeki COREMEMORY.md dosyasını oku. Son devir özetini, kesin kararları ve açık işleri kontrol et. Eski sohbetten gelen bilgileri güncel dosyayla karşılaştır.
+2. Git varsa git status --short --branch ve git log -1 --oneline ile dalı, son commit'i ve kaydedilmemiş değişiklikleri incele. İlgili dosyaları kontrol et. Başka bir ajanın yarım işini silme veya üzerine yazma.
+3. Erişebildiğin kopyanın güncelliğini doğrula. Daha yeni bir yerel çalışma olduğunu biliyorsan ve ona erişemiyorsan son dosyayı veya erişilebilir dalı iste. Bu sırada eski kopyayı güncel diye sunma.
+4. Kaldığın noktayı ve ilk adımı kısaca bildir. Hüseyin'in son isteği kapsamında ilerle. Yerel geliştirme ve VPS kurulumu ayrı adımlardır.
+
+### Çalışırken ve oturumu kapatmadan önce
+
+- Her önemli karar, tamamlanan alt görev, test sonucu, engel veya yön değişikliğinden hemen sonra dosyayı güncelle. Uzun işlerde oturum sonunu bekleme.
+- Üstteki durum tablosunu ve güncel devir özetini yenile. Aşama değiştiyse bölüm 6'yı da güncelle. Kesin kararları tarih ve sıra numarasıyla bölüm 7'ye ekle. Önerileri açık tut.
+- Yapılan işin dosya yollarını, çalıştırılan testleri ve sonuçlarını yaz. Test yapılmadıysa belirt. Yarım kalan işte son başarılı adımı, hatayı ve uygulanacak ilk işlemi kaydet.
+- Önceki devir özetini değiştirmeden önce önemli sonuçları bölüm 8'e kısa bir satır olarak ekle. Tekrarlanan durum mesajlarını, ham günlükleri, parolaları, anahtarları ve kişisel verileri yazma.
+- Son yanıt öncesinde dosyayı yeniden aç ve değişikliklerle karşılaştır. Sonraki ajanın başlayacağı tek somut adımı yaz. Kullanıcıya hangi kopyanın güncellendiğini ve paylaşım durumunu bildir. Yazma erişimin yoksa uygulanabilir bir güncelleme metni ver ve kaydedilmediğini açıkça söyle.
+
+### Kopyaları eşitleme
+
+İlk indirmeden sonra proje kökündeki çalışma dosyasını esas al. Yerel dosya ile ChatGPT Kütüphanesi kendiliğinden eşitlenmez. Ortak Git deposu kullanıldığında devrin hangi dal ve commit üzerinden yapıldığını bildir. İzin verilen commit işlemlerinde ilgili kodla birlikte bu dosyayı da dahil et. Yalnızca yerelde kalan değişikliklerin diğer ajanlara ulaştığını varsayma.
+
+Git paylaşımı yoksa geçiş sırasında en son COREMEMORY.md dosyasını sonraki ajana aktar. Kod incelemesi gerekiyorsa ilgili değişiklikleri de erişilebilir kıl. İki kopya değişmişse farkları karşılaştır, uyumlu kayıtları birleştir ve çelişen kararları Hüseyin'e sor. Kayıt öncesinde dosya değişmişse yeniden oku.
+
+**Kalıcı proje kuralı için kısa metin** — Her aracın proje talimatlarına bir kez eklenmesi önerilir.
+
+> Her görevden önce proje kökündeki COREMEMORY.md dosyasını oku ve devir talimatlarını uygula. Her önemli adımda ve oturumu bitirmeden önce aynı dosyayı güncelle. Doğrulama sonucunu, açık işleri, eşitleme durumunu ve sonraki adımı kaydet.
+
+### Yerel kaynak ve ilk işlem
+
+Hüseyin'in belirlediği kaynak klasör `C:\KODLAMA-KÜTÜPHANE\COREMEMORY`. Önce AGENTS.md ve docs/PLAN.md dosyalarını oku. Mevcut yerel kayıt korunduysa paketle farkları birleştir. docs/DENEME.md içindeki örnekle K01'i tartış.
+
+K08 açık — Hermes için isteğe bağlı koordinatör rolü öneriliyor. Hermes kapalıyken temel işlemler çalışmalı. RAM veya disk yükseltmesi pilot ölçümleri sonrasında değerlendirilecek.
+
+## 1. Amaç ve ilk kullanım senaryosu
+
+Claude Code, Codex, Hermes ve Antigravity arasında proje devrini kolaylaştırmak, aynı dosyaların tekrar okunmasını azaltmak ve teknik kararların gerekçelerini korumak.
+
+Örnek pilotta Claude Code bir hata düzeltmesini yarıda bırakır. Codex başka bir oturumda “Kaldığımız yerden devam et” komutunu alır. CoreMemory doğru projeyi ve Git dalını belirler, son doğrulanmış değişikliği, ilgili dosyaları, test sonucunu ve sıradaki işi getirir. Çalışma kopyası değişmişse eski özeti işaretler. Yeni ajan devam etmeden önce ilgili kodu doğrular.
+
+## 2. Önerilen hibrit mimari
+
+Hibrit çalışma kararı kesinleşti. Aşağıdaki görev dağılımı ve teknoloji seçimleri tartışmaya açık.
+
+| Konum | Görev | Önerilen araçlar |
+|---|---|---|
+| Monster bilgisayar | Değişen kodu analiz etme, hassas veriyi ayıklama, özet ve arama vektörü üretme | Tree-sitter, Ollama, yerel iş kuyruğu |
+| Hermes VPS | Yetkili istemcilere proje hafızası, arama, kayıt geçmişi ve kuyruk sunma | FastAPI, MCP, PostgreSQL, gerekirse pgvector |
+| İstemciler | Görev başında kısa bağlam alma, sonunda doğrulanabilir iş devri bırakma | Claude Code ve Codex ile pilot, sonra Hermes ve Antigravity |
+| Sonraki sürümler | İlişki grafiği, tüketim raporu ve Agent Head Office bağlantısı | Web paneli, Cytoscape.js |
+
+**Önerilen veri akışı**
+
+1. Yerel istemci proje, dal ve commit bilgisini tespit eder. Kaydedilmemiş değişiklikleri ayrıca işaretler.
+2. İzin verilen alanları seçer, sırları ve kişisel verileri ayıklar. Ham kod ve sohbet varsayılan olarak yerelde kalır.
+3. Yerel model kısa özet üretir. İstemci dışarıya doğru kimliği doğrulanmış bağlantı kurar ve izinli kaydı VPS'e gönderir.
+4. VPS proje erişimini kontrol eder. Aynı olay ikinci kez gelirse mükerrer kayıt oluşturmaz.
+5. Yeni oturum önce kısa bir dizin alır. Ajan ayrıntıları yalnızca ihtiyaç duyduğunda ister.
+
+**Kesinti davranışı** — Bilgisayar kapalıyken VPS son eşitlenmiş kayıtları sunar. Yeni yerel analizler bekler. VPS erişilemezse yerel değişiklikler kuyruğa alınır. Çakışan kararlar birbirinin üzerine yazılmaz. Ücretli modele otomatik geçiş önerilmiyor.
+
+## 3. Hafıza ve kod ilişkileri
+
+Her kayıtta proje kimliği, dal, kaynak commit veya oturum, tarih, ajan, kayıt türü ve doğrulama durumu bulunması öneriliyor. Eski kararın yerini alan kayıt öncekine bağlanır. Geçmişten getirilen metinler komut olarak çalıştırılmaz.
+
+| Çıktı | İçerik |
+|---|---|
+| AI.md | Kısa proje özeti ve ilgili kayıtlara yönlendirme |
+| HANDOFF.md | Son durum, doğrulanmış testler, engel ve sonraki işlem |
+| TASKS.md ve PROGRESS.md | Açık işler ve tamamlanma kanıtları |
+| DECISIONS.md ve ERRORS.md | Teknik gerekçeler, hatalar ve çözümler |
+| SECURITY.md (Tarama Hafızası) | Sembol/endpoint bazlı güvenlik tarama notları, koruma kuralları ve son taranan commit/hash durumu |
+| GRAPH.json | Dosya, fonksiyon, tablo, karar ve güvenlik kuralı ilişkileri ile kaynak konumları |
+
+İlk pilotta AI.md ve HANDOFF.md yeterli olabilir. Mevcut AGENTS.md dosyalarını otomatik değiştirmeyelim. Bu COREMEMORY.md dosyası ürünün kendi proje planıdır.
+
+### Üç sütunlu yazılım beyni mimarisi (`claude-mem` + `Graphify` + `Güvenlik Hafızası`)
+
+Hüseyin'in belirlediği stratejik hedef doğrultusunda CoreMemory, AI model sağlayıcılarına ve ücretli bulut hafıza servislerine (`cmem.ai` vb.) bağımlılığı ortadan kaldıran **öz-barındırılan üç sütunlu** bir çekirdek olarak kurgulanır:
+
+1. **Sütun 1 — Sıfır Token Maliyetli Yapısal Kod Grafı (`Graphify` katmanı — hızlı okuma/yazma):** Monster PC'de `tree_sitter` ile yalnızca değişen dosyalar artımlı taranarak `File`, `Symbol` (fonksiyon/sınıf + satır aralığı `L_baş-L_son` + içerik hash'i), `Endpoint`, `Table` ve `DocSection` düğümleri ile `IMPORTS`, `CALLS`, `READS_TABLE`, `TESTS` kenarları LLM harcamadan üretilir. Ajanlar tüm dosyayı okumak yerine grafın gösterdiği tam satır aralığını okur ve düzenler.
+2. **Sütun 2 — Zamansal Oturum ve Karar Hafızası (`claude-mem` katmanı — ajanlar arası devir):** `HANDOFF`, `TASK`, `DECISION` ve `ERROR` kayıtları doğrudan ilgili kod sembollerine (`GOVERNS`, `TOUCHED`, `OCCURRED_IN`) ve eski kayıtların üzerine yazmadan `supersedes_id` + `head_commit` geçerlilik zincirine bağlanır. Model veya firma değişse bile proje hafızası kullanıcının kendi SQLite/PostgreSQL veritabanında kalır.
+3. **Sütun 3 — Güvenlik ve Kod Tarama Hafızası (Özgün güç katmanı):** Statik analiz, PentAGI veya ajan denetimlerinden çıkan güvenlik tarama notları (`SCAN_NOTE`), zafiyet durumları (`VULN_STATUS`) ve zorunlu güvenlik koruma kuralları (`SECURITY_GUARD`, ör. "HMAC imza kontrolünü kaldırma") doğrudan kod sembolüne ve `scanned_commit_hash` değerine bağlanır:
+   - **Artımlı (Delta) Tarama:** Son taramadan beri hash'i değişmeyen fonksiyonlar yeniden taranmaz; yalnızca değişen semboller ve etki alanı (`blast radius`) taranarak güvenlik denetiminde büyük hız ve token tasarrufu sağlanır.
+   - **Aktif Kalkan:** Bir ajan o fonksiyona dokunmak için `brain_graph` çağırdığında güvenlik uyarısı otomatik önüne düşer.
+   - **Sızıntı Sınırı:** Kapatılmamış kritik zafiyetlerin ham istismar (exploit) detayları VPS'e çıkmaz, yalnızca yerelde tutulur; VPS'e sadece sterilize uyarı/durum etiketi ve koruma kuralı çıkar.
+4. **Veritabanı ve Dar Bütçeli MCP:** Neo4j kullanmadan yerelde SQLite (`nodes` + `edges` + `FTS5`), VPS'te aynı şemayla PostgreSQL kullanılır. Ajanlara 4 ince MCP aracı sunulur: `brain_brief` (~400 token devir özeti), `brain_graph` (~400 token komşuluk, satır aralığı ve aktif güvenlik kalkanları), `brain_recall` (karar/hata/tarama araması) ve `brain_handoff` (devir, karar ve güvenlik tarama kaydı).
+5. **GitHub Köprüsü ve Küresel Eşzamanlı Geliştirme (`Kod = GitHub` + `Beyin = CoreMemory VPS`):**
+   - **Konum Bağımsız Devam:** Monster PC kapalıyken dahi herhangi bir ortamdan (farklı bilgisayar, bulut IDE/Colab veya Telegram üzerinden Hermes) ajan kodu GitHub'dan, proje beynini (iskelet graf + devir + güvenlik kuralları) CoreMemory VPS'ten çekerek aynı satırdan devam eder.
+   - **GitHub Webhook / Action ile Otomatik İskelet Güncelleme:** GitHub'a `push` veya `PR` geldiğinde yalnızca değişen dosyaların AST iskeleti çıkarılıp VPS grafı güncellenir (VPS'te kalıcı ham kaynak kodu tutulmadan graf son commit ile senkron kalır).
+   - **Eşzamanlı Çoklu Ajan Trafik Kontrolü (`Active Work Lease`):** İki farklı cihaz veya ajan aynı anda çalışırken `work_leases` tablosu hangi ajanın hangi dal ve dosya/sembol üzerinde aktif çalıştığını (`TTL` süreli kilit/bildirim olarak) gösterir; böylece ajanlar birbirinin dosyasını ezmeden paralel özellik geliştirir ve PR aşamasında güvenlik/etki kontrolü otomatik yapılır.
+
+## 4. Tartışma gündemi
+
+| No | Karar sorusu | Başlangıç önerisi |
+|---|---|---|
+| K01 | VPS'e hangi bilgiler gidecek? | Ham kod, sırlar ve açık zafiyet istismar detayları yerelde kalır. Öneri: temizlenmiş özetler, görevler, kararlar, güvenlik koruma kuralları ve kod gövdesiz iskelet graf VPS'e eşitlenir. |
+| K02 | Hafızaya hangi olaylar yazılacak? | Görev devri ve test sonucu otomatik taslak olsun. Kalıcı kararları kullanıcı doğrulasın. |
+| K03 | Hangi kayıt esas alınacak? | Eşitlenmiş kayıtlar için veritabanı, insan tarafından düzenlenen proje kuralları için Git. |
+| K04 | İlk pilot hangi projede yapılacak? | Agent Head Office üzerinde hassas veri içermeyen bir deneme dalı. |
+| K05 | Kimler okuyup yazabilecek? | Her ajan için ayrı kimlik ve proje bazlı yetki. Silme, saklama süresi ve yedek erişimini ayrıca belirle. |
+| K06 | Kod grafiği nerede tutulacak? | Yerelde Tree-sitter ile 0-token maliyetle üretilir; öneri olarak yalnızca kod gövdesi içermeyen "iskelet graf" (sembol imzaları, satır aralığı ve kenarlar) VPS'e eşitlenir. |
+| K07 | Nasıl dağıtılacak? | Docker Compose ve memory.pehlivancore.com aday. Depo adı, lisans ve yayın kararı açık. |
+| K08 | Hermes nasıl konumlanacak? | Çekirdek veri yolundan bağımsız, isteğe bağlı koordinatör/istemci. İlk aşamada salt okunur durum ve kuyruk gözlemcisi; Hermes kapalıyken tüm kayıt, arama ve devir işlemleri çalışmalı. |
+| K09 | GitHub ve eşzamanlı çalışma nasıl bağlanacak? | Kod GitHub'da, beyin CoreMemory VPS'te tutulur. GitHub `push/PR` olaylarıyla iskelet graf güncellenir; eşzamanlı ajan çakışmasını önlemek için dal/sembol bazlı `work_lease` (aktif çalışma bildirimi) kullanılır; `main` dalına onaysız doğrudan yazılmaz. |
+
+## 5. Kaynaklar ve ölçüm planı
+
+1 Ocak 2027 tarihli VPS anlık durumunda toplam 15,6 GB RAM, kullanılabilir 10,3 GB RAM ve 50,5 GB boş disk görüldü. vCPU sayısı ve GPU doğrulanmadı. Yerel cihaz 32 GB RAM ve RTX 5050 8 GB kullanıyor. Kurulumdan önce yeniden ölç.
+
+**1 Ocak 2027 yerel ortam doğrulaması (Antigravity):** Monster bilgisayarda 16 mantıksal CPU, 31,7 GiB RAM (18,7 GiB kullanılabilir), NVIDIA GeForce RTX 5050 Laptop GPU (8151 MiB VRAM, ~7,8 GiB boş, sürücü 573.01) ve C: sürücüsünde 582,8 GB boş alan doğrulandı. Yazılım tarafında `Python 3.14.3` (yerleşik `sqlite3 3.50.4`, `mcp`, `tree_sitter`, `pydantic`, `httpx`), `uv 0.12.4`, `Node.js v24.14.1`, `pnpm 11.28.5`, `Git`, `Docker 29.10.2` (servis şu an kapalı), `Claude Code 2.1.358`, yerel `Hermes Agent v1.1.2` (`auth.adopt_external_logins=false`, varsayılan sağlayıcı `nvidia`), `serena` LSP ve `repomix` mevcut. `Ollama`, `Codex CLI`, `fastapi` ve `sqlite_vec` henüz kurulu değil.
+
+İlk deneme için 2 GB VPS RAM ve 10 GB disk bütçesi öneriliyor. Bunlar kapasite garantisi değildir. Mevcut servislerin gecikme ve kaynak kullanımını pilot öncesi ve sırasında karşılaştır.
+
+**Token deneyi** — Aynı model, aynı başlangıç commit'i ve aynı görevlerle hafıza kapalı ve açık iki koşulu karşılaştır. En az bir oturum devri, hata düzeltme ve bağımlılık sorgusu dene. Başlangıç bağlamı için 500–2.000 token aralığını dene.
+
+- Girdi, çıktı, önbellek, araç yanıtları ve ücretli özetleme tüketimini ayrı kaydet. Aynı tokenı iki kez sayma.
+- Net token tasarrufu (%) = 100 × (baz tüketim − CoreMemory tüketimi) / baz tüketim.
+- Yerel modelin süresini, ücretli API maliyetini, test başarısını ve yanlış bağlam sayısını ayrıca raporla.
+- Önceki yüzde tahminleri doğrulanmadı. Test başarısı düşerse token azalmasını tek başına başarı sayma.
+
+## 6. Uygulama ve kurulum takibi
+
+| Aşama | Durum | Tamamlanma ölçütü |
+|---|---|---|
+| 00 · Tasarım | Devam ediyor | K01–K07 kararları ve pilot kapsamı kaydedildi |
+| 01 · Yerel prototip | Bekliyor | Örnek projede kayıt, arama ve iş devri çalıştı |
+| 02 · VPS hazırlığı | Bekliyor | Kaynaklar, bağlantı, yedek ve geri dönüş yöntemi doğrulandı |
+| 03 · Hibrit pilot | Bekliyor | İki istemci aynı projeyi devraldı, kesinti sonrası kayıt tekrarlanmadı |
+| 04 · Değerlendirme | Bekliyor | Token, maliyet, doğruluk ve gecikme sonuçları kaydedildi |
+| 05 · Genişletme | Bekliyor | Pilot sonucuna göre grafik, panel ve diğer ajanlar önceliklendirildi |
+
+### Kurulum aşamasına geçildiğinde
+
+- [ ] Seçilen işletim sistemi, paket sürümleri, ağ erişimi ve mevcut servisleri doğrula. Kesin kurulum komutlarını bu dosyaya ekle.
+- [ ] Ayrı test projesi, veri alanı ve sınırlı yetkili kullanıcı oluştur. Kimlik bilgilerini Markdown dışında tut.
+- [ ] Yerel prototipi örnek verilerle test et. Sahte bir gizli değerin dışarı çıkmadığını doğrula.
+- [ ] VPS servislerini kaynak sınırlarıyla başlat. Veritabanını özel ağda tut ve MCP erişimini doğrula.
+- [ ] Bilgisayar kapalıyken okuma, VPS kesintisi, yeniden eşitleme ve yanlış projeye erişim testlerini yap.
+- [ ] Yedeği ayrı ortamda geri yükle. Sorun halinde yalnızca CoreMemory servislerini durdurup önceki yapılandırmaya dönmeyi dene.
+- [ ] Test sonuçlarını ve sürümü kaydet. Başarısız adımları açık bırak.
+
+## 7. Karar geçmişi ve devam noktası
+
+| Tarih | Kayıt | Sonuç |
+|---|---|---|
+| 01.01.2027 | D01 | Hüseyin hibrit mimariyi seçti. |
+| 01.01.2027 | D02 | Ayrı takip dosyası açıldı. Kurulumdan önce tasarım tartışması sürecek. |
+| 01.01.2027 | D03 | Yerel kaynak klasörü belirlendi. Başlangıç ajanı Antigravity. |
+| 01.01.2027 | D04 | Firma ve model bağımsızlığı hedefi kesinleşti: Hafıza hiçbir ücretli SaaS bulutuna (`cmem.ai` vb.) veya tek bir model sağlayıcısına kilitlenmeyecek; yerel SQLite + kendi VPS altyapısında tutulacak. |
+| 01.01.2027 | D05 | `claude-mem` tarzı oturum/karar/devir hafızası ile `Graphify` tarzı hızlı kod okuma/yazma sağlayan yapısal kod grafı tek çekirdekte birleştirilecek. |
+| 01.01.2027 | D06 | Güvenlik ve kod tarama hafızası 3. ana sütun olarak eklendi: Kod üzerinde yapılan güvenlik tarama notları ve koruma kuralları sembol/commit bazında hafızada tutulacak. |
+| 01.01.2027 | D07 | GitHub bağlantısı ve küresel/eşzamanlı geliştirme hedefi eklendi: Kod GitHub üzerinden, proje beyni CoreMemory üzerinden senkronize edilerek dünyanın her yerinden ve birden çok ajanla aynı anda çakışmasız çalışma desteklenecek. |
+
+Her görüşmede kararı, gerekçeyi ve tarihi ekle. Üstteki aşama ile sıradaki konuyu güncelle. Tamamlanan teknik adımlara test veya commit kanıtı ekle.
+
+## 8. Oturum geçmişi
+
+| Tarih | Ajan | Sonuç | Sonraki adım |
+|---|---|---|---|
+| 01.01.2027 | ChatGPT | Belge 0.2 ile ortak devir kuralları eklendi. | Antigravity yerel proje durumunu doğrulayacak ve K01'i ele alacak. |
+| 01.01.2027 | ChatGPT | 0.3 yerel paket hazırlandı. Windows aktarımı bekliyor. | Antigravity klasörü doğrulayıp K01 görüşmesini başlatacak. |
+| 01.01.2027 | Antigravity | Belge 0.4: Yerel klasör ve donanım/araç ortamı doğrulandı, `python tools/kontrol.py` geçti (`.git` yok); hibrit mimari ve Hermes (K08) değerlendirmesi sunuldu. | Hüseyin ile mimariyi değerlendirip K01 ve K08 kararlarını Bölüm 7'ye kaydet. |
+| 01.01.2027 | Antigravity | Hüseyin'in "Yazılım Beyni + Graphify bileşeni" hedefi doğrultusunda 0-token Tree-sitter yapısal graf + zamansal karar grafı önerisi Bölüm 3 ve K06'ya işlendi. | Hüseyin'in iskelet graf paylaşımı (K01/K06) ve 4 araçlı MCP tasarımı üzerindeki kararını al. |
+| 01.01.2027 | Antigravity | Belge 0.5: Firma bağımsızlığı (`D04`), `claude-mem` + `Graphify` birleşimi (`D05`) ve Güvenlik/Kod Tarama Hafızası (`D06`) kararları kaydedildi; `python tools/kontrol.py` doğrulandı. | K01 güvenlik/iskelet sınırını onaylatıp yerel `git init` ve `01` SQLite + Tree-sitter çekirdek prototipine geç. |
+| 01.01.2027 | Antigravity | Belge 0.6: GitHub köprüsü ve küresel eşzamanlı çoklu ajan geliştirme (`D07`, `K09` — webhook/iskelet güncelleme + `work_lease` çakışma kalkanı) mimariye işlendi. | Hüseyin'in onayıyla yerel `git init` ve `01` yerel çekirdek prototip şemasına geç. |
+
+**Yeni sohbet için devam komutu**
+
+> Güncel COREMEMORY.md dosyasını oku. Devir özetini çalışma alanıyla karşılaştır, kaldığımız yerden devam et ve her önemli adımda aynı dosyayı güncelle.
