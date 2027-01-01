@@ -1,13 +1,13 @@
 # CoreMemory | Proje ve karar takibi
 
-**1 Ocak 2027 · Belge 1.4 · Hüseyin Pehlivan · Pehlivan Core**
+**1 Ocak 2027 · Belge 1.5 · Hüseyin Pehlivan · Pehlivan Core**
 
 | Başlık | Güncel durum |
 |---|---|
-| Aşama | 03 — Hibrit pilot tamamlandı (`https://memory.pehlivancore.com` 3 sütun tam döngü canlıda doğrulandı; `Aşama 04/05` günlük kullanım ve genişletme) |
+| Aşama | 04 — Aktif Üretimde (Monster PC ↔ `https://memory.pehlivancore.com` çift yönlü canlı eşitleme tamamlandı) |
 | Kesin karar | Hibrit, firma bağımsız 3 sütunlu yazılım beyni + MIT açık kaynak GitHub deposu (`D01`–`D10`) |
-| Kurulum | Yerel MCP aktif + VPS Hub canlıda 3 sütunla (İskelet Graf + Zamansal Devir/Bayatlık + Güvenlik Kalkanı + Tekilleştirme) çalışıyor (`~13,2 MB` RAM, `0 B` swap). |
-| Sıradaki konu | Monster PC `.env` içine `antigravity` tokenını ekleyip diğer aktif projeleri (`Agent Head Office`, `ikas`, `php-worktime`) günlük akışta bağlamak ve günlük yedekleme tanımlamak |
+| Kurulum | Monster PC (`.env` + Antigravity MCP) ve Hermes VPS Hub (`127.0.0.1:3015`, `~13,2 MB` RAM, `0 B` swap) tam senkron çalışıyor. |
+| Sıradaki konu | Günlük projelerde (`Agent Head Office`, `ikas`, `php-worktime`) aktif kullanım, token tasarrufu takibi ve isteğe bağlı VPS yedekleme zamanlayıcısı |
 | Takip | Bu dosya bağımsız tutulur. Agent Head Office ayrı bir projedir. |
 
 ## Tüm ajanlar için çalışma ve devir talimatı
@@ -20,13 +20,13 @@ Antigravity, ChatGPT, Codex, Claude Code, Hermes ve projede görev alan diğer a
 |---|---|
 | Tarih ve ajan | 01.01.2027 · Antigravity |
 | Çalışma alanı | `C:\KODLAMA-KÜTÜPHANE\COREMEMORY` · Yerel Git deposu (`main` dalı) + Antigravity `mcp_config.json` kaydı aktif. |
-| Tamamlanan | `Aşama 03` hibrit pilot canlıda eksiksiz doğrulandı: `hermes-worker` ile `cm-live-01` iş devri ve `sec-live-01` (`scrub_payload` kritik güvenlik kalkanı) HTTPS üzerinden eşitlendi; ikinci `sync-push` gönderiminde mükerrer kayıt oluşmadı (`pushed_outbox_rows=0`, DB'de tek satır); `hermes-observer` ile güncel commit (`is_stale=false`), eski commit (`is_stale=true`, `commit_mismatch`) ve graf güvenlik bağı (`GUARDS`) canlı doğrulandı. |
-| Değişen dosyalar | `COREMEMORY.md` |
-| Doğrulama | Canlı HTTPS 3-sütun doğrulaması (`brief` güncel/bayat + `graph` `GUARDS` + idempotent `sync-push`), `PYTHONPATH=src python -m pytest -q` (6/6), `python tools/kontrol.py` ve `git diff --check` geçti. |
-| Engel | Yok. |
-| Açık iş | 1) Monster PC `C:\KODLAMA-KÜTÜPHANE\COREMEMORY\.env` içine SSH üzerinden `antigravity` tokenını ekleyip yerel `Agent Head Office` grafını da VPS'e göndermek; 2) İstenirse VPS `data/corememory.db` için günlük otomatik yedekleme ve Claude Code MCP kaydını eklemek. |
-| Eşitleme | Yerel `main`, GitHub `origin/main` ve canlı VPS `https://memory.pehlivancore.com` eşitlendi. |
-| İlk sonraki adım | Monster PC `.env` içine `antigravity` yazma tokenını tanımlayıp `PYTHONPATH=src python -m corememory sync-push --project agent-head-office` çalıştırmak. |
+| Tamamlanan | `tools/pair_vps.py` ile `antigravity` tokenı ekrana basılmadan yerel `.env` dosyasına kaydedildi; Monster PC'den `https://memory.pehlivancore.com` üzerine `agent-head-office` (62 dosya, 351 sembol, 127 doküman başlığı + PR #18 devri) ve `corememory` canlı eşitlendi; Monster PC'den yapılan `remote-brief` çağrısında hem Antigravity hem `hermes-worker` kayıtlarının aynı beyinde birleştiği doğrulandı. |
+| Değişen dosyalar | `COREMEMORY.md`, `tools/pair_vps.py`, `src/corememory/sync_client.py` |
+| Doğrulama | `tools/pair_vps.py` canlı senkron (`agent-head-office: synced`, `corememory: synced`), `remote-brief` çift yönlü doğrulama, `PYTHONPATH=src python -m pytest -q` (6/6), `python tools/kontrol.py` ve `git diff --check` geçti. |
+| Engel | Yok. Sistem uçtan uca canlı ve tam senkron. |
+| Açık iş | İsteğe bağlı genişletmeler (`Aşama 04/05`): Claude Code MCP kaydı, VPS günlük SQLite `.backup` zamanlayıcısı ve diğer projelerin (`ikas-yapay-zeka`, `ikas-seo`, `php-worktime`) indekslenmesi. |
+| Eşitleme | Monster PC (`main` + yerel `data/corememory.db`), GitHub (`origin/main`) ve Hermes VPS (`https://memory.pehlivancore.com`) **%100 eşitlendi**. |
+| İlk sonraki adım | Yeni bir proje oturumu başladığında `brain_brief` ve `brain_graph` çağırarak çalışmaya başlamak, oturum sonunda `brain_record` ve `brain_sync` ile devretmek. |
 
 ### Her oturum başında
 
@@ -201,6 +201,7 @@ Her görüşmede kararı, gerekçeyi ve tarihi ekle. Üstteki aşama ile sırada
 | 01.01.2027 | Antigravity + Hermes | Belge 1.1–1.2: Hermes VPS kurulumu 5/5 doğrulandı (`12,7 MB` RAM, `0 B` swap, Let's Encrypt SSL, `hermes-observer` `200/403` RBAC, `3010`/`3011` korundu); yerel `.env` yükleyici ve `brain_sync` MCP eklendi. | Yerel `.env` içine `antigravity` tokenını ekleyip Monster PC → VPS `sync-push` ve Hermes devir testini (`Aşama 03`) tamamla. |
 | 01.01.2027 | Antigravity + Hermes | Belge 1.3: Canlı HTTPS `sync-push` (`corememory`: 98 düğüm, 362 kenar) ve `scrub_payload` 20-çağıranlı etki analizi (`L118-L147`) `13,2 MB` RAM ile doğrulandı. | Canlı `handoff + security-record + mükerrer event_id` testini tamamla ve Monster PC `.env` tokenını bağla. |
 | 01.01.2027 | Antigravity + Hermes | Belge 1.4 (`Aşama 03` Tamamlandı): Canlıda `cm-live-01` devir, `is_stale` commit kontrolü, `sec-live-01` güvenlik kalkanı (`GUARDS`) ve idempotent tekilleştirme eksiksiz doğrulandı. | Monster PC `.env` içine `antigravity` tokenını ekleyip diğer aktif projeleri (`Agent Head Office`, `ikas`) eşitle ve VPS SQLite yedeklemesini tanımla. |
+| 01.01.2027 | Antigravity + Hüseyin | Belge 1.5 (`Aşama 04` Canlı Üretim): `pair_vps.py` ile Monster PC `.env` eşleşti; `agent-head-office` (542 düğüm) ve `corememory` VPS ile çift yönlü eşitlendi (`remote-brief` ile doğrulandı). | Diğer projeleri (`ikas`, `php-worktime`) indeksleyip günlük çoklu ajan iş akışında kullan. |
 
 **Yeni sohbet için devam komutu**
 
