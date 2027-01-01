@@ -13,12 +13,31 @@ from __future__ import annotations
 
 import json
 import os
+from pathlib import Path
 import urllib.parse
 import urllib.request
 from typing import Any
 
 from .scrubber import scrub_payload
 from .store import BrainStore
+
+
+def load_local_dotenv(dotenv_path: Path | None = None) -> dict[str, str]:
+    """Read key=value pairs from workspace `.env` without overwriting active env vars."""
+    candidate = dotenv_path or (Path(__file__).resolve().parents[2] / ".env")
+    loaded: dict[str, str] = {}
+    if not candidate.is_file():
+        return loaded
+    for raw_line in candidate.read_text(encoding="utf-8", errors="replace").splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        k, v = line.split("=", 1)
+        key = k.strip()
+        val = v.strip().strip("'\"")
+        if key:
+            loaded[key] = val
+    return loaded
 
 
 class HybridSyncClient:
@@ -31,12 +50,21 @@ class HybridSyncClient:
         *,
         timeout_sec: float = 15.0,
     ) -> None:
-        raw_url = (hub_url or os.environ.get("COREMEMORY_HUB_URL", "")).strip().rstrip("/")
-        raw_tok = (token or os.environ.get("COREMEMORY_HUB_TOKEN", "")).strip()
+        dotenv_vals = load_local_dotenv()
+        raw_url = (
+            hub_url
+            or os.environ.get("COREMEMORY_HUB_URL", "")
+            or dotenv_vals.get("COREMEMORY_HUB_URL", "")
+        ).strip().rstrip("/")
+        raw_tok = (
+            token
+            or os.environ.get("COREMEMORY_HUB_TOKEN", "")
+            or dotenv_vals.get("COREMEMORY_HUB_TOKEN", "")
+        ).strip()
         if not raw_url:
-            raise ValueError("Hub URL is required (pass hub_url or set COREMEMORY_HUB_URL)")
-        if not raw_tok:
-            raise ValueError("Hub token is required (pass token or set COREMEMORY_HUB_TOKEN)")
+            raise ValueError("Hub URL is required (pass hub_url or set COREMEMORY_HUB_URL in .env)")
+        if not raw_tok or raw_tok.startswith("PASTE_") or raw_tok.startswith("REPLACE_"):
+            raise ValueError("Valid Hub token is required (set COREMEMORY_HUB_TOKEN in local .env)")
         self.hub_url = raw_url
         self.token = raw_tok
         self.timeout_sec = timeout_sec

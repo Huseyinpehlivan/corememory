@@ -1,13 +1,13 @@
 # CoreMemory | Proje ve karar takibi
 
-**1 Ocak 2027 · Belge 1.0 · Hüseyin Pehlivan · Pehlivan Core**
+**1 Ocak 2027 · Belge 1.1 · Hüseyin Pehlivan · Pehlivan Core**
 
 | Başlık | Güncel durum |
 |---|---|
-| Aşama | 02 — GitHub yayını (`Huseyinpehlivan/corememory`) ve Hermes VPS (`memory.pehlivancore.com`) kurulum aşaması |
+| Aşama | 03 — Hibrit pilot (VPS `https://memory.pehlivancore.com` canlı ve doğrulandı; Monster PC `.env` token eşleştirmesi bekliyor) |
 | Kesin karar | Hibrit, firma bağımsız 3 sütunlu yazılım beyni + MIT açık kaynak GitHub deposu (`D01`–`D10`) |
-| Kurulum | Yerel MCP aktif; paket sıfır bağımlılıklı VPS Hub (`127.0.0.1:3015`, `MemorySwapMax=0`) ile GitHub'da yayında; Hermes VPS kurulum komutu hazır. |
-| Sıradaki konu | Hermes'in VPS üzerinde `memory.pehlivancore.com` servisini ayağa kaldırması ve `Aşama 03` hibrit eşitleme doğrulaması |
+| Kurulum | Yerel MCP aktif + VPS Hub (`https://memory.pehlivancore.com/healthz` -> `200 healthy`, yetkisiz erişim -> `401`) yayında; `3010` ve `3011` servisleri korundu. |
+| Sıradaki konu | Hüseyin'in yerel `.env` dosyasına `antigravity` yazma tokenını eklemesiyle ilk canlı `sync-push` ve uzaktan Hermes devir okuma testi |
 | Takip | Bu dosya bağımsız tutulur. Agent Head Office ayrı bir projedir. |
 
 ## Tüm ajanlar için çalışma ve devir talimatı
@@ -20,13 +20,13 @@ Antigravity, ChatGPT, Codex, Claude Code, Hermes ve projede görev alan diğer a
 |---|---|
 | Tarih ve ajan | 01.01.2027 · Antigravity |
 | Çalışma alanı | `C:\KODLAMA-KÜTÜPHANE\COREMEMORY` · Yerel Git deposu (`main` dalı) + Antigravity `mcp_config.json` kaydı aktif. |
-| Tamamlanan | `corememory v0.2.0`: Yerel Antigravity MCP aktif; `Agent Head Office` pilotu ölçüldü (~323 token özet); Hermes VPS ön kontrolü geçti (`10 GiB` boş RAM, `3015` boş, `Python 3.11.15`, `memory.pehlivancore.com` DNS hazır); VPS swap doluluğu (`2.0 GiB / 2.0 GiB`) nedeniyle Hub sıfır zorunlu `pip` bağımlılığına (`dependencies=[]`), yerleşik `selftest` komutuna ve `MemorySwapMax=0` (`MemoryMax=768M`) sınırına sıkılaştırıldı. |
-| Değişen dosyalar | `COREMEMORY.md`, `pyproject.toml`, `src/corememory/cli.py`, `deploy/systemd/corememory.service`, `deploy/nginx/memory.pehlivancore.com.conf` |
-| Doğrulama | `PYTHONPATH=src python -m corememory selftest` geçti; `PYTHONPATH=src python -m pytest -q` **6/6 geçti**; `python tools/kontrol.py` ve `git diff --check` geçti. |
-| Engel | Kritik engel yok. VPS üzerinde swap alanı dolu olduğu için `corememory.service` içinde `MemorySwapMax=0` uygulandı; mevcut `3010` ve `3011` servislerinden tamamen izole çalışır. |
-| Açık iş | Hermes'e `@PehlivanCoreHermesCorebot` üzerinden VPS kurulum komutunu gönderip `https://memory.pehlivancore.com/healthz` yanıtını ve Monster PC → VPS ilk `sync-push` eşitlemesini doğrulamak. |
-| Eşitleme | Yerel `C:\KODLAMA-KÜTÜPHANE\COREMEMORY` (`main`) ve GitHub `https://github.com/Huseyinpehlivan/corememory` (`origin/main`) eşitlendi. |
-| İlk sonraki adım | Hermes VPS kurulumunu tamamladıktan sonra üretilen `antigravity` yazma tokenını yerel `.env` dosyasına ekleyip `python -m corememory sync-push --project agent-head-office` ile canlı hibrit eşitlemeyi doğrulamak. |
+| Tamamlanan | `Aşama 02` tamamlandı: Hermes VPS üzerinde `/home/hermes/agent-work/corememory` kuruldu (`selftest_passed`, 5 ayrı 64-hex RBAC tokenı `chmod 600 .env` içinde üretildi, `3010`/`3011` HTTP 200 korundu); Monster PC'den canlı `https://memory.pehlivancore.com/healthz` (`200 OK`) ve tokensız `/api/v1/brief/corememory` (`401 Unauthorized`) doğrulandı; yerel `.env` otomatik yükleyici ve `brain_sync` MCP aracı eklendi. |
+| Değişen dosyalar | `COREMEMORY.md`, `src/corememory/sync_client.py`, `src/corememory/mcp_server.py` (ayrıca Git dışı yerel `.env` şablonu oluşturuldu) |
+| Doğrulama | Canlı HTTPS `healthz` (`200`) + yetkisiz `401` kontrolü geçti; `PYTHONPATH=src python -m pytest -q` **6/6 geçti**; `python tools/kontrol.py` ve `git diff --check` geçti. |
+| Engel | Yok. Güvenlik kuralı gereği token sohbet geçmişine yapıştırılmayacak, doğrudan yerel `.env` dosyasına yazılacak. |
+| Açık iş | Hüseyin yerel `C:\KODLAMA-KÜTÜPHANE\COREMEMORY\.env` içindeki `COREMEMORY_HUB_TOKEN` alanına VPS'teki `antigravity` tokenını kaydettikten sonra `sync-push` çalıştırıp Hermes ile uzaktan okuma testini (`Aşama 03`) tamamlamak. |
+| Eşitleme | Yerel `main`, GitHub `origin/main` ve canlı VPS `https://memory.pehlivancore.com` yayında. |
+| İlk sonraki adım | Yerel `.env` içine `antigravity` tokenı girildikten sonra `PYTHONPATH=src python -m corememory sync-push --project agent-head-office` ve `--project corememory` çalıştırmak. |
 
 ### Her oturum başında
 
@@ -152,17 +152,17 @@ Hüseyin'in belirlediği stratejik hedef doğrultusunda CoreMemory, AI model sa�
 |---|---|---|
 | 00 · Tasarım | Tamamlandı | K01–K09 mimari çerçevesi ve `D01`–`D08` kararları kaydedildi |
 | 01 · Yerel prototip | Tamamlandı | SQLite + Tree-sitter + Güvenlik Hafızası + MCP + HTML Graf çalıştı (`pytest` 6/6) |
-| 02 · VPS hazırlığı | Hazır (Hermes kurulumu bekliyor) | Hub kodu (`127.0.0.1:3015`), RBAC token yapısı ve `systemd/Nginx/Docker` şablonları doğrulandı |
-| 03 · Hibrit pilot | Bekliyor | İki istemci aynı projeyi devraldı, kesinti sonrası kayıt tekrarlanmadı |
+| 02 · VPS hazırlığı | Tamamlandı | `https://memory.pehlivancore.com` (`127.0.0.1:3015`) canlı, RBAC tokenları (`chmod 600`) ve `401` koruması doğrulandı |
+| 03 · Hibrit pilot | Devam ediyor | Yerel `.env` token bağlantısıyla Monster PC → VPS ilk canlı `sync-push` ve Hermes okuma testi |
 | 04 · Değerlendirme | Bekliyor | Token, maliyet, doğruluk ve gecikme sonuçları kaydedildi |
 | 05 · Genişletme | Bekliyor | Pilot sonucuna göre grafik, panel ve diğer ajanlar önceliklendirildi |
 
 ### Kurulum aşamasına geçildiğinde
 
 - [x] Seçilen işletim sistemi, paket sürümleri, ağ erişimi ve mevcut servisleri doğrula (`10 GiB` boş RAM, `51 GB` boş disk, `3015` boş, `Python 3.11.15`, `memory.pehlivancore.com` DNS doğrulandı; swap doluluğu için `MemorySwapMax=0` eklendi).
-- [ ] Ayrı test projesi, veri alanı ve sınırlı yetkili kullanıcı oluştur. Kimlik bilgilerini Markdown dışında tut.
-- [x] Yerel prototipi örnek verilerle test et. Sahte bir gizli değerin dışarı çıkmadığını doğrula (`tests/test_corememory.py` 5/5 geçti).
-- [ ] VPS servislerini kaynak sınırlarıyla başlat. Veritabanını özel ağda tut ve MCP erişimini doğrula.
+- [x] Ayrı test projesi, veri alanı ve sınırlı yetkili kullanıcı oluştur. Kimlik bilgilerini Markdown dışında tut (`/home/hermes/agent-work/corememory/.env` `chmod 600`, 5 ayrı ajan tokenı).
+- [x] Yerel prototipi örnek verilerle test et. Sahte bir gizli değerin dışarı çıkmadığını doğrula (`tests/test_corememory.py` 6/6 geçti).
+- [x] VPS servislerini kaynak sınırlarıyla başlat. Veritabanını özel ağda tut ve MCP erişimini doğrula (`127.0.0.1:3015`, `MemorySwapMax=0`, `https://memory.pehlivancore.com/healthz` 200 OK, yetkisiz 401).
 - [ ] Bilgisayar kapalıyken okuma, VPS kesintisi, yeniden eşitleme ve yanlış projeye erişim testlerini yap.
 - [ ] Yedeği ayrı ortamda geri yükle. Sorun halinde yalnızca CoreMemory servislerini durdurup önceki yapılandırmaya dönmeyi dene.
 - [ ] Test sonuçlarını ve sürümü kaydet. Başarısız adımları açık bırak.
@@ -198,6 +198,7 @@ Her görüşmede kararı, gerekçeyi ve tarihi ekle. Üstteki aşama ile sırada
 | 01.01.2027 | Antigravity | Belge 0.8: `corememory` MCP Antigravity'ye kaydedildi; `Agent Head Office` pilotu ölçüldü (62 dosya / 485 sembol / 1,29 sn / ~323 token özet); `v0.2.0` VPS Hub (`127.0.0.1:3015`), `sync_client` ve `deploy/` şablonları `pytest` 6/6 ile doğrulandı. | GitHub özel reposuna push et ve Hermes'e VPS ön kontrol + `3015` port kurulum talimatını gönder. |
 | 01.01.2027 | Antigravity | Belge 0.9: Hermes VPS ön kontrol raporu işlendi; swap doluluğu ve `python3.11` ortamı için sıfır bağımlılıklı Hub (`dependencies=[]`), `selftest` komutu ve `MemorySwapMax=0` sıkılaştırması doğrulandı. | Hüseyin'in `private/public` onayıyla `Huseyinpehlivan/corememory` deposuna push et ve Hermes kurulumunu başlat. |
 | 01.01.2027 | Antigravity | Belge 1.0: README mimari görseli (`assets/corememory-architecture.svg`) eklendi, sızıntı kontrolü yapıldı ve Hüseyin'in onayıyla `Huseyinpehlivan/corememory` public GitHub deposuna yayınlandı. | Hermes ile `memory.pehlivancore.com` VPS servisini kurup ilk canlı `sync-push` testini yap. |
+| 01.01.2027 | Antigravity + Hermes | Belge 1.1: Hermes VPS kurulumunu tamamladı (`https://memory.pehlivancore.com` 200 OK, `3010`/`3011` korundu); yerel `.env` otomatik yükleyici ve `brain_sync` MCP aracı eklendi. | Yerel `.env` içine `antigravity` tokenı girilince ilk canlı `sync-push` ve Hermes devir okuma testini çalıştır. |
 
 **Yeni sohbet için devam komutu**
 

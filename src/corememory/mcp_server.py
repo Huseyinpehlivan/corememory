@@ -19,6 +19,7 @@ from typing import Any
 from .graph_indexer import GraphIndexer
 from .meta import APP_NAME, PRIMARY_URL, VERSION, attribution_line
 from .store import BrainStore
+from .sync_client import HybridSyncClient
 
 
 def default_db_path() -> Path:
@@ -217,6 +218,22 @@ def create_mcp_server(db_path: str | Path | None = None) -> Any:
             indexer = GraphIndexer(store)
             return _compact_json(
                 indexer.index_project(project_id, project_root, force=force)
+            )
+
+    @mcp.tool()
+    def brain_sync(
+        project_id: str = "",
+        include_skeleton: bool = True,
+    ) -> str:
+        """Push pending sanitized outbox records and zero-code skeleton graph to the remote VPS Hub."""
+        client = HybridSyncClient()
+        with BrainStore(resolved_db) as store:
+            return _compact_json(
+                client.push_pending(
+                    store,
+                    project_id=project_id or None,
+                    include_skeleton=include_skeleton,
+                )
             )
 
     return mcp
