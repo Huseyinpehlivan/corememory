@@ -1,13 +1,13 @@
 # CoreMemory | Proje ve karar takibi
 
-**2 Ocak 2027 · Belge 1.8 · Hüseyin Pehlivan · Pehlivan Core**
+**2 Ocak 2027 · Belge 1.9 · Hüseyin Pehlivan · Pehlivan Core**
 
 | Başlık | Güncel durum |
 |---|---|
-| Aşama | 04 — Aktif Üretimde (8 proje commit/tree referanslarıyla canlı; kurulum ve yedek geri yükleme tatbikatı 7/7 tamamlandı) |
+| Aşama | 04 Tamamlandı → 05 Genişletme / Ürünleştirme Hazır (`%94,83` net token tasarrufu doğrulandı; 5 yerel ajan + VPS + ChatGPT `/openapi.json` hazır) |
 | Kesin karar | Hibrit, firma bağımsız 3 sütunlu yazılım beyni + MIT açık kaynak GitHub deposu (`D01`–`D12`) |
-| Kurulum | Monster PC (`Antigravity` + `Claude Code` MCP + `.env`) ve Hermes VPS Hub (`127.0.0.1:3015`, `~12,8 MB` RAM, `0 B` swap, `brain-web` + günlük `backup` timer) 8 projeyle senkron çalışıyor. |
-| Sıradaki konu | Günlük proje geliştirmelerinde (`ikas`, `Agent Head Office`, `php-worktime`) `Aşama 04` gerçek oturum token tasarrufu ölçümlerini biriktirmek |
+| Kurulum | Monster PC (`Antigravity`, `Claude Code`, `Codex`, `Cursor`, `Yerel Hermes` MCP + otomatik kural) ve Hermes VPS Hub (`127.0.0.1:3015`, `~12,8 MB` RAM, `0 B` swap) 8 projeyle senkron çalışıyor. |
+| Sıradaki konu | Günlük üretim projelerinde otomatik kullanım; isteğe bağlı olarak `Aşama 05` altında çok kiracılı (multi-tenant) ticari VPS/SaaS paketlemesi |
 | Takip | Bu dosya bağımsız tutulur. Agent Head Office ayrı bir projedir. |
 
 ## Tüm ajanlar için çalışma ve devir talimatı
@@ -18,15 +18,15 @@ Antigravity, ChatGPT, Codex, Claude Code, Hermes ve projede görev alan diğer a
 
 | Alan | Son kayıt |
 |---|---|
-| Tarih ve ajan | 02.01.2027 · Antigravity + Hermes |
+| Tarih ve ajan | 02.01.2027 · Antigravity |
 | Çalışma alanı | `C:\KODLAMA-KÜTÜPHANE\COREMEMORY` (`main`) ⇄ `/home/hermes/agent-work/corememory` (`memory.pehlivancore.com`) |
-| Tamamlanan | 1) Canlı çevrimiçi SQLite yedekleme ve izole geçici ortamda geri yükleme doğrulama aracı (`tools/backup_restore.py` + `corememory-backup.{service,timer}`) yazılıp doğrulandı (`PRAGMA integrity_check=ok`, geçici portta izole Hub `/healthz` + `/openapi.json` + `/api/v1/projects` 8/8 + `/brain/` HTML üretimi); 2) Bölüm 6'daki son açık kurulum maddesi (ayrı ortamda yedek geri yükleme ve yalnızca CoreMemory servislerini izole durdurup diğer servisleri koruma tatbikatı) tamamlandı. |
-| Değişen dosyalar | `COREMEMORY.md`, `tools/backup_restore.py`, `tools/kontrol.py`, `deploy/systemd/corememory-backup.service`, `deploy/systemd/corememory-backup.timer`, `tests/test_corememory.py` |
-| Doğrulama | `python tools/backup_restore.py drill` (`8` proje, `1.999` düğüm, `4.205` kenar, `15` hafıza olayı, `integrity_check=ok`), tam ve sıfır bağımlılıklı `PYTHONPATH=src python -m pytest -q` (6/6), `python tools/kontrol.py` ve `git diff --check` geçti. |
+| Tamamlanan | 1) Monster PC üzerindeki tüm kodlama ajanları (`Antigravity`, `Claude Code`, `OpenAI Codex`, `Cursor`, `Yerel Hermes Agent`) `corememory` MCP sunucusuna ve otomatik çalışma kuralına bağlandı; 2) `tools/token_benchmark.py` ile `tiktoken:cl100k_base` üzerinden 2 proje (`corememory` @ `4c1b8c2` ve `agent-head-office` @ `4f06e65`) × 3 görev (devir, hata/kalkan dilimi, `depth=2` etki alanı) resmi A/B deneyi tamamlandı: baz `126.506` token → CoreMemory `6.542` token (**`%94,83` net tasarruf**, `$0` ücretli özetleme maliyeti, `%100` doğruluk, `11.107 → 0` gereksiz bağlam satırı); 3) Açık kaynak dış kullanıcılar için `README.md` (TR/EN `v0.2.0`) ve `tools/brain_password.sh` ortam değişkeni esnekliği güncellendi. |
+| Değişen dosyalar | `COREMEMORY.md`, `README.md`, `tools/token_benchmark.py`, `tools/brain_password.sh`, `tools/kontrol.py`, `tests/test_corememory.py` (+ yerel ajan ayarları: `~/.claude/rules/corememory.md`, `~/.codex/config.toml`, `~/.codex/AGENTS.md`, `~/.cursor/mcp.json`, `AppData/Local/hermes/config.yaml` & `SOUL.md`) |
+| Doğrulama | Tam ve sıfır bağımlılıklı `PYTHONPATH=src python -m pytest -q` (6/6), `python tools/token_benchmark.py` (`%94,83` net tasarruf), `python tools/kontrol.py` ve `git diff --check` geçti. |
 | Engel | Yok. |
-| Açık iş | Günlük çoklu ajan çalışmalarında (`ikas`, `Agent Head Office`, `php-worktime`) organik `Aşama 04` token tasarrufu ölçümlerini toplamak. |
-| Eşitleme | Monster PC (`main`), GitHub (`origin/main`) ve `https://memory.pehlivancore.com` (8 proje, `D01`–`D12`, `/openapi.json`, `/brain/`, yedek doğrulama aracı) eşitlendi. |
-| İlk sonraki adım | Aktif projelerden birine geçip oturum başında `brain_brief` ve kod düzenlemeden önce `brain_graph` ile günlük üretime devam et. |
+| Açık iş | Çekirdek (`Aşama 00–04`) tamamlandı. İsteğe bağlı `Aşama 05`: çok kiracılı SaaS / yönetilen VPS ürünleştirme katmanı (kiracı izolasyonu, API anahtarı paneli, abonelik/kota). |
+| Eşitleme | Monster PC (`main`), GitHub (`origin/main`) ve `https://memory.pehlivancore.com` eşitlendi. |
+| İlk sonraki adım | Tüm kodlama projelerinde arka planda otomatik çalışan CoreMemory ile üretime devam et; ticari SaaS kararı alınırsa `Aşama 05` çok kiracılı yönetim katmanını başlat. |
 
 ### Her oturum başında
 
@@ -154,8 +154,8 @@ Hüseyin'in belirlediği stratejik hedef doğrultusunda CoreMemory, AI model sa�
 | 01 · Yerel prototip | Tamamlandı | SQLite + Tree-sitter + Güvenlik Hafızası + MCP + HTML Graf çalıştı (`pytest` 6/6) |
 | 02 · VPS hazırlığı | Tamamlandı | `https://memory.pehlivancore.com` canlı (`12,7 MB` RAM, `0 B` swap, SSL aktif, RBAC `200/401/403` 5/5 doğrulandı) |
 | 03 · Hibrit pilot | Tamamlandı | Canlıda yazıcı/gözlemci RBAC, bayat commit uyarısı, güvenlik kalkanı (`GUARDS`) ve mükerrer kayıt engeli doğrulandı |
-| 04 · Değerlendirme | Devam ediyor | İlk ölçümler alındı (`Agent Head Office` ~323 token özet, VPS `13,2 MB` RAM); günlük proje ölçümleri birikecek |
-| 05 · Genişletme | Bekliyor | Pilot sonucuna göre grafik, panel ve diğer ajanlar önceliklendirildi |
+| 04 · Değerlendirme | Tamamlandı | `tiktoken:cl100k_base` A/B deneyi (`tools/token_benchmark.py`): `corememory` `%91,66` (`48.709 → 4.064` token), `agent-head-office` `%96,81` (`77.797 → 2.478` token), toplam **`%94,83` net tasarruf**, `$0` API maliyeti, `%100` doğruluk, VPS `12,8 MB` RAM |
+| 05 · Genişletme | Hazır | 5 yerel ajan + VPS + ChatGPT `/openapi.json` bağlandı; sonraki olası adım çok kiracılı SaaS / yönetilen VPS paketlemesi |
 
 ### Kurulum aşamasına geçildiğinde
 
@@ -207,6 +207,7 @@ Her görüşmede kararı, gerekçeyi ve tarihi ekle. Üstteki aşama ile sırada
 | 02.01.2027 | Antigravity | Belge 1.6: 8 aktif projenin tamamı VPS'e eşitlendi; Claude Code MCP ve global otomatik kurallar bağlandı; ChatGPT Actions `/openapi.json` + `docs/BAGLANTI.md` eklendi. | Yeni sohbette Hermes ile kota arasında yapılan çalışmaları birleştir ve VPS'te `git pull` + restart ile `/openapi.json`'u aktif et. |
 | 02.01.2027 | Antigravity + Hermes | Belge 1.7: Telegram üzerinden Hermes'in kota arası çalışmaları (`tools/brain_web.py`, `tools/brain_password.sh`, `/brain/` Basic Auth + parola rotasyonu, `sec-core-01` tekilleştirmesi, SQLite yedeği) SHA-256 doğrulamasıyla birleştirildi; 4 eksik proje commit/tree referansı, 2. sütun karar kayıtları (`D01`–`D12`), sıfır bağımlılıklı `pytest` 6/6 uyumu ve `"Tüm projeler"` Özet Mod graf görünümü tamamlanıp GitHub + VPS'e eşitlendi. | Günlük geliştirmelerde `Aşama 04` token ölçümlerini topla ve yedek geri yükleme tatbikatını tamamla. |
 | 02.01.2027 | Antigravity + Hermes | Belge 1.8: Çevrimiçi SQLite yedekleme ve izole geçici Hub + `/brain/` geri yükleme doğrulama aracı (`tools/backup_restore.py` + günlük `corememory-backup.timer`) eklendi; Bölüm 6'daki son kurulum/felaket kurtarma maddesi (7/7) Monster PC ve VPS üzerinde doğrulandı. | Günlük proje geliştirmelerinde `Aşama 04` token tasarrufu ölçümlerini biriktir. |
+| 02.01.2027 | Antigravity | Belge 1.9 (`Aşama 04` Tamamlandı): Tüm yerel ajanlar (`Antigravity`, `Claude Code`, `Codex`, `Cursor`, `Yerel Hermes`) otomatik CoreMemory döngüsüne bağlandı; `tools/token_benchmark.py` ile 2 proje × 3 görev `tiktoken` A/B deneyi **`%94,83` net token tasarrufu** (`126.506 → 6.542` token, `$0` API maliyeti, `%100` doğruluk) ile doğrulandı ve `README.md` (`v0.2.0` TR/EN) güncellendi. | Tüm projelerde otomatik CoreMemory ile üretime devam et; istenirse `Aşama 05` ticari SaaS/VPS katmanını planla. |
 
 **Yeni sohbet için devam komutu**
 

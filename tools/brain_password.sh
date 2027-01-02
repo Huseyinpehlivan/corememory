@@ -4,7 +4,8 @@
 set -euo pipefail
 
 USER_NAME="${1:-huseyin}"
-HTPASSWD="/etc/nginx/.htpasswd-corememory"
+HTPASSWD="${COREMEMORY_HTPASSWD:-/etc/nginx/.htpasswd-corememory}"
+PUBLIC_URL="${COREMEMORY_HUB_URL:-https://memory.pehlivancore.com}"
 
 read -r -s -p "Yeni şifre (${USER_NAME}): " PW; echo
 if [ "${#PW}" -lt 12 ]; then
@@ -22,4 +23,4 @@ unset HASH
 
 sudo nginx -t
 sudo systemctl reload nginx
-echo "Şifre güncellendi: https://memory.pehlivancore.com/brain/ (kullanıcı: ${USER_NAME})"
+echo "Şifre güncellendi: ${PUBLIC_URL%/}/brain/ (kullanıcı: ${USER_NAME})"

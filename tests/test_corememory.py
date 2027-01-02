@@ -500,6 +500,40 @@ def test_hybrid_vps_hub_sync_rbac_and_github_webhook(tmp_path: Path) -> None:
         assert drill_json["status"] == "drill_passed"
         assert drill_json["restore_verification"]["integrity_check"] == "ok"
         assert "pay-core" in drill_json["restore_verification"]["projects_verified"]
+
+        # 7. Reproducible Phase 04 A/B token benchmark check
+        bench_db = tmp_path / "bench.db"
+        with BrainStore(bench_db) as bstore:
+            GraphIndexer(bstore).index_project("corememory", repo_root)
+            bstore.record_event(
+                "corememory",
+                event_type="handoff",
+                branch="main",
+                commit_ref=bstore.conn.execute(
+                    "SELECT last_indexed_commit FROM projects WHERE project_id = 'corememory'"
+                ).fetchone()["last_indexed_commit"],
+                title="Benchmark seed",
+                summary="Seed handoff for benchmark verification",
+                next_step="Run token benchmark",
+                verification_status="passed",
+            )
+        bench_proc = subprocess.run(
+            [
+                sys.executable,
+                str(repo_root / "tools" / "token_benchmark.py"),
+                "--db",
+                str(bench_db),
+                "--aho-dir",
+                str(tmp_path / "nonexistent_aho"),
+            ],
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        bench_json = json.loads(bench_proc.stdout)
+        assert bench_json["status"] == "benchmark_completed"
+        assert bench_json["all_suites_accurate"] is True
+        assert bench_json["overall_net_token_savings_pct"] > 80.0
     finally:
         hub.shutdown()
         hub.server_close()
