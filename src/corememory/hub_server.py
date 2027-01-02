@@ -779,20 +779,27 @@ class HubRequestHandler(BaseHTTPRequestHandler):
                 if q_err is not None:
                     self._send_json(HTTPStatus.FORBIDDEN, q_err)
                     return
-                res = store.record_event(
-                    pid,
-                    event_type=str(body.get("event_type", "decision")),
-                    title=str(body.get("title", "")),
-                    summary=str(body.get("summary", "")),
-                    branch=str(body.get("branch", "main")),
-                    commit_ref=str(body.get("commit_ref", "")),
-                    agent_id=principal.agent_id,
-                    next_step=str(body.get("next_step", "")),
-                    verification_status=str(body.get("verification_status", "not_run")),
-                    event_id=str(body.get("event_id", "")) or None,
-                    supersedes_id=str(body.get("supersedes_id", "")),
-                    touched_targets=list(body.get("touched_targets") or []),
-                )
+                try:
+                    res = store.record_event(
+                        pid,
+                        event_type=str(body.get("event_type", "decision")),
+                        title=str(body.get("title", "")),
+                        summary=str(body.get("summary", "")),
+                        branch=str(body.get("branch", "main")),
+                        commit_ref=str(body.get("commit_ref", "")),
+                        agent_id=principal.agent_id,
+                        next_step=str(body.get("next_step", "")),
+                        verification_status=str(body.get("verification_status", "not_run")),
+                        event_id=str(body.get("event_id", "")) or None,
+                        supersedes_id=str(body.get("supersedes_id", "")),
+                        touched_targets=list(body.get("touched_targets") or []),
+                    )
+                except ValueError as exc:
+                    self._send_json(
+                        HTTPStatus.BAD_REQUEST,
+                        {"error": "invalid_request", "detail": str(exc)},
+                    )
+                    return
                 self._send_json(HTTPStatus.OK, res)
                 return
 

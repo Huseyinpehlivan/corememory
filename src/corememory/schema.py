@@ -160,6 +160,14 @@ CREATE VIRTUAL TABLE IF NOT EXISTS memory_fts USING fts5(
 
 def init_schema(conn: sqlite3.Connection) -> None:
     """Apply CoreMemory schema migrations idempotently."""
+    try:
+        row = conn.execute(
+            "SELECT value FROM schema_meta WHERE key = 'schema_version'"
+        ).fetchone()
+        if row is not None and str(row[0]) == str(SCHEMA_VERSION):
+            return
+    except sqlite3.OperationalError:
+        pass
     conn.executescript(DDL_STATEMENTS)
     conn.execute(
         "INSERT OR REPLACE INTO schema_meta(key, value) VALUES ('schema_version', ?)",

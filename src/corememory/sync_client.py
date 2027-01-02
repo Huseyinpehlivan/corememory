@@ -48,7 +48,7 @@ class HybridSyncClient:
         hub_url: str | None = None,
         token: str | None = None,
         *,
-        timeout_sec: float = 15.0,
+        timeout_sec: float = 60.0,
     ) -> None:
         dotenv_vals = load_local_dotenv()
         raw_url = (
