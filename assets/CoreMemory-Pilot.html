@@ -1,0 +1,39 @@
+<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CoreMemory · Offline pilot</title>
+<style>
+*{box-sizing:border-box}body{background:radial-gradient(ellipse at 80% 0,#133b47,transparent 55%),#080f1c;color:#f2f8ff;font:17px/1.55 system-ui;margin:auto;padding:5vh 5vw;max-width:1120px;min-height:100vh}header,nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{justify-content:space-between}b,small,a{color:#68f1ce}small{letter-spacing:2px}h1{font-size:clamp(34px,5vw,60px);letter-spacing:-.045em;line-height:1.1;margin:42px 0 14px}p{color:#bdcce0}article{background:#102236;border:1px solid #254054;border-radius:22px;padding:clamp(16px,4vw,36px);margin:28px 0}button,a{font:600 15px system-ui;border:1px solid #43717a;color:#c6eee6;background:#122939;border-radius:10px;padding:13px;cursor:pointer;text-decoration:none}button:hover,a:hover{border-color:#7dfbe0}button:first-child{background:#68f1ce;color:#041a24}output{display:block;padding:20px 0;min-height:150px;white-space:pre-wrap;font-size:21px}code{color:#a2bbd8;display:block;overflow-wrap:anywhere}textarea{width:100%;background:#091827;color:white;font:16px system-ui;border:1px solid #43717a;border-radius:12px;padding:14px;margin-bottom:18px}footer{margin-top:32px;color:#8ba1bc;font-size:14px}
+</style><header><strong><b>▮▮▮</b>　CoreMemory</strong><small>OFFLINE PILOT</small><button id="language">English</button></header>
+<h1 id="title"></h1><p id="intro"></p>
+<article><code id="meta"></code><output id="out" aria-live="polite"></output><nav id="controls"></nav></article>
+<h2 id="result"></h2><p id="stats"></p><textarea rows="3" id="feedback" maxlength="600"></textarea><nav><button id="save"></button><a id="visit" href="https://ai.huseyinpehlivan.com/corememory/#pilot"></a></nav><footer id="privacy"></footer>
+<script>
+const el=id=>document.getElementById(id)
+let en=false,project=0,agent=0,revs=[1,1],memory=[],start=null,duration=null
+const t=(tr,eng)=>en?eng:tr
+function step(n){
+ if(n===0){if(start===null)start=performance.now();memory[project]={agent,rev:revs[project]}}
+ if(n===1){agent=1-agent;let m=memory[project];if(m&&m.agent!==agent&&m.rev===revs[project]&&duration===null)duration=((performance.now()-start)/1000).toFixed(1)}
+ if(n===2)revs[project]++
+ if(n===3)project=1-project
+ if(n===4){project=agent=0;revs=[1,1];memory=[];start=duration=null}
+ render()
+}
+function render(){
+ document.documentElement.lang=en?'en':'tr'
+ el('language').textContent=t('English','Türkçe')
+ el('title').textContent=t('Ajan değişti. İş nerede kaldı?','New agent. Where did we leave off?')
+ el('intro').textContent=t('Devri kaydedin, ardından ajanı değiştirin. Sürümü ve projeyi değiştirerek kaydın ne zaman geçerli kaldığını inceleyin.','Save a handoff and switch agents. Change the revision and project to check when the note applies.')
+ el('meta').textContent=['demo-a','demo-b'][project]+'   /   agent-'+['A','B'][agent]+'   /   r'+revs[project]
+ let m=memory[project]
+ el('out').textContent=!m?t('Bu projede henüz devir yok.','No handoff in this project yet.'):(m.rev!==revs[project]?t('Eski kayıt. Önceki testi tekrar çalıştırın.','Stale handoff. Rerun the previous test.'):m.agent===agent?t('Kaydedildi. Ajanı değiştirin.','Saved. Switch agents.'):t('Devralındı.','Handoff received.'))+'\n'+(project?t('Sepet toplamı doğru. Sırada indirim testi var.','Cart total passed. Test the discount next.'):t('Normal arama geçti. Boş sorgu için test yazın.','Regular search passed. Write an empty-query test.'))
+ el('controls').replaceChildren(...t(['Devri kaydet','Ajan değiştir','Sürüm değiştir','Proje değiştir','Sıfırla'],['Save handoff','Switch agent','Change revision','Change project','Reset']).map((v,i)=>{let b=document.createElement('button');b.textContent=v;b.onclick=()=>step(i);return b}))
+ el('result').textContent=t('Pilot notunuz','Your pilot notes')
+ el('stats').textContent=t('İlk kayıttan başarılı devre kadar geçen süre (sn) ','Seconds from first save to successful handoff ')+(duration??'—')
+ el('feedback').placeholder=t('Hangi adımda zorlandınız? Gizli bilgi yazmayın.','Where did you get stuck? Leave out confidential details.')
+ el('save').textContent=t('Notu cihazıma indir','Download notes')
+ el('visit').textContent=t('Gönüllü başvurusu ↗','Volunteer for the pilot ↗')
+ el('privacy').textContent=t('Örnek verilerle tarayıcı simülasyonu. Notlar otomatik gönderilmez. Sayfayı kapattığınızda oturum silinir.','Browser simulation with sample data. Notes are never sent automatically. Closing the page clears the session.')
+}
+el('language').onclick=()=>{en=!en;render()}
+el('save').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['CoreMemory · Offline simulation\n',el('stats').textContent,'\n',el('feedback').value],{type:'text/plain;charset=utf-8'}));a.download='CoreMemory-pilot.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+render()
+</script></html>
