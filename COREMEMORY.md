@@ -6,12 +6,12 @@
 
 ## Türkçe
 
-**2 Ocak 2027 · Belge 2.2 · Hüseyin Pehlivan · Pehlivan Core**
+**2 Ocak 2027 · Belge 2.3 · Hüseyin Pehlivan · Pehlivan Core**
 
 | Başlık | Güncel durum |
 |---|---|
-| Aşama | 05 Tamamlandı — Tam Üretim + Açık Kaynak & Yönetilen İzole VPS Alanı Sistemi (`D01`–`D14`) |
-| Kesin karar | İsteyen MIT açık kaynak olarak kendi kurar, isteyen Pehlivan Core ile iletişime geçip VPS üzerinde fiziksel izole alan (`data/tenants/<alan>.db`) alır |
+| Aşama | Teknik kurulum tamamlandı. Yönetilen Hub için müşteri pilotu bekleniyor. |
+| Kesin karar | MIT ile ücretsiz yerel kurulum veya ortak sunucuda çalışma alanına özel ayrı veritabanı. [Güncel fiyatlar](README.md#pricing) |
 | Kurulum | VPS üzerinde d589c41 teslim araçları kuruldu. İzole ortamda 7/7 test geçti. |
 | Sıradaki konu | Gerçek müşteri talebinde kapsamı ve alıcıların açık anahtarlarını doğrulamak |
 | Takip | Bu dosya bağımsız tutulur. Agent Head Office ayrı bir projedir. |
@@ -25,12 +25,12 @@ Antigravity, ChatGPT, Codex, Claude Code, Hermes ve projede görev alan diğer a
 | Alan | Son kayıt |
 |---|---|
 | Tarih ve ajan | 02.01.2027 · Codex |
-| Çalışma alanı | GitHub main · Belge 2.2. Python paket sürümü değişmedi. |
-| Tamamlanan | Türkçe ve İngilizce rehberler, ücretsiz kurulum ve yönetilen hizmet karşılaştırması yayımlandı. |
-| Değişen dosyalar | README.md, docs altındaki üç rehber, genel ajan yönergeleri ve COREMEMORY.md |
-| Doğrulama | Yönetilen alan için 5 proje, toplam 25.000 düğüm ve 499 TL/ay öneri fiyatı iki dilde kontrol edildi. |
+| Çalışma alanı | GitHub main · Belge 2.3. Python paket sürümü değişmedi. |
+| Tamamlanan | Çevrimdışı devir demosu, iki dilde fayda ve maliyet örnekleri, teklif bağlantısı. |
+| Değişen dosyalar | README.md, tests/test_handoff_demo.py, COREMEMORY.md |
+| Doğrulama | Geçici SQLite ile yerel CLI denemesinde kayıt, yeni oturum, proje ayrımı, sürüm farkı ve yinelenen olay kontrol edildi. Ücretli API çağrısı yapılmadı. |
 | Engel | İlk müşteri açılışı için doğrulanmış alıcı anahtarları gerekir. |
-| Açık iş | Gerçek bir başvuruda kapsamı ve teslim kanalını teyit et. |
+| Açık iş | Pilotta ilk başarılı devre kadar geçen süreyi, tekrar kullanımı, destek süresini ve ödeme isteğini ölç. |
 | Eşitleme | Belge değişiklikleri GitHub ile sınırlıdır. Özel yapılandırmalar yayımlanmadı. |
 | İlk sonraki adım | [Bağlantı rehberine](docs/BAGLANTI.md) göre alıcıları doğrula. |
 
@@ -207,6 +207,7 @@ Hüseyin'in belirlediği stratejik hedef doğrultusunda CoreMemory, AI model sa�
 | 01.01.2027 | D12 | Üretim dili değerlendirmesi (`Python` vs `Blood`): Hermes araştırması sonucunda VPS'e ek derleyici/araç zinciri indirilmemesi ve `~13–26 MB` RAM ile çalışan sıfır bağımlılıklı Python çekirdeğinde kalınması kararlaştırıldı. |
 | 02.01.2027 | D13 | Çift yönlü dağıtım ve hizmet modeli kesinleşti: İsteyen MIT açık kaynak depoyu indirip kendi sisteminde ücretsiz kullanacak, isteyen Pehlivan Core ile iletişime geçerek VPS Hub üzerinde fiziksel olarak ayrı SQLite veritabanına (`data/tenants/<alan>.db`) ve SHA-256 hash'li özel anahtarlara sahip yönetilen izole alan alabilecek (`tools/tenant_admin.py` + `tools/connect_agents.py`). |
 | 02.01.2027 | D14 | Yönetilen ortak altyapıda ayrı veritabanı, 5 proje ve toplam 25.000 graf düğümü için alan başına öneri fiyatı 499 TL/ay. Özel gereksinimler için teklif verilir. |
+| 02.01.2027 | D15 | D14 yerine aylık USD öneri fiyatları geçerli. Starter 5 USD, Professional 10 USD, Business 19 USD. Enterprise için özel teklif. |
 
 Her görüşmede kararı, gerekçeyi ve tarihi ekle. Üstteki aşama ile sıradaki konuyu güncelle. Tamamlanan teknik adımlara test veya commit kanıtı ekle.
 
@@ -235,6 +236,7 @@ Her görüşmede kararı, gerekçeyi ve tarihi ekle. Üstteki aşama ile sırada
 | 02.01.2027 | Antigravity + Hermes | Belge 2.0 (`Aşama 05` Tamamlandı): İsteyenin açık kaynak kurabildiği, isteyenin Pehlivan Core'dan fiziksel izole VPS alanı (`data/tenants/<alan>.db`) alabildiği çok kiracılı sistem (`tools/tenant_admin.py` + `tools/connect_agents.py` + `/api/v1/whoami` + kota/askıya alma) tamamlanıp GitHub ve VPS'te doğrulandı. | Günlük projelerde üretime devam et; talep geldiğinde `tenant_admin.py create` ile alan aç. |
 | 02.01.2027 | Codex | Belge 2.1 · CI ve iki ayrı rol için şifreli teslim seçeneği eklendi. Windows üzerinde 7 test geçti. | Dağıtım öncesi CI sonuçlarını ve anahtar teslimini doğrula. |
 | 02.01.2027 | Codex | Belge 2.2 · TR/EN rehberler, hizmet kapsamı ve fiyatlandırma eklendi. | İlk başvuruda alıcıları ve kapsamı doğrula. |
+| 02.01.2027 | Codex | Belge 2.3 · Çevrimdışı devir demosu ve teklif akışı eklendi. | İlk pilotta kullanım ve destek süresini ölç. |
 
 **Yeni sohbet için devam komutu**
 
@@ -248,10 +250,10 @@ Her görüşmede kararı, gerekçeyi ve tarihi ekle. Üstteki aşama ile sırada
 
 | Item | Status |
 | --- | --- |
-| Scope | Documentation 2.2 on main. The Python package version is unchanged. |
+| Scope | Documentation 2.3 on main. The Python package version is unchanged. |
 | Deployment | Phase 05 is complete. The managed Hub has the encrypted handoff tooling from d589c41. The isolated exercise passed all seven tests without creating a production tenant. |
-| Service | The MIT software remains free to self-host. Pehlivan Core offers a separate database on shared infrastructure. The indicative monthly fee is TRY 499 for one workspace with five projects and 25,000 graph nodes in total. Request a quote for other requirements. |
-| Changes | Codex updated README, the guides under docs, agent instructions and this record in Turkish and English. See [plans](README.md#pricing) and [setup](docs/BAGLANTI.md). |
+| Service | Free MIT self-hosting or a separate database on shared infrastructure. [Managed plans](README.md#pricing) per workspace per month in USD. Starter $5, Professional $10, Business $19, Enterprise by quote. |
+| Changes | Codex updated README.md, tests/test_handoff_demo.py and COREMEMORY.md on GitHub main. The local CLI exercise verified five handoff checks with temporary SQLite data. No customer workspace was created. |
 | Next step | Before real onboarding, confirm the scope and verify both recipients through an independent channel. No production signup is part of this documentation update. |
 
 ### Encrypted credential delivery
@@ -305,6 +307,7 @@ Measure context size for the same tasks with and without a brief. Check answer q
 | D11–D12 | Generate a protected HTML graph and keep Python as the production runtime. |
 | D13 | Offer both free self-hosting and a managed workspace with a separate SQLite database. |
 | D14 | List an indicative fee of TRY 499 per month for the standard workspace. Quote custom requirements individually. |
+| D15 | Replace D14 with indicative USD plans. See the [price table](README.md#pricing). |
 
 ### 8 · Session history
 
@@ -319,5 +322,6 @@ Measure context size for the same tasks with and without a brief. Check answer q
 | 2 Jan | 1.8–1.9 | Backup and isolated recovery drills completed. Five local agents connected and the benchmark recorded. |
 | 2 Jan | 2.0–2.1 | Tenant quotas, separate databases, encrypted credential delivery and Windows/Linux CI added. |
 | 2 Jan | 2.2 | Turkish and English guides, service scope and indicative pricing published. |
+| 2 Jan | 2.3 | Offline demo, USD pricing and quote flow published. Measure time to first handoff, repeat use, support time and willingness to pay in the pilot. |
 
 [Back to README](README.md) · [Türkçe](#tr)
