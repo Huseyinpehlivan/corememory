@@ -6,14 +6,14 @@
 
 ## Türkçe
 
-**2 Ocak 2027 · Belge 2.4 · Hüseyin Pehlivan · Pehlivan Core**
+**2 Ocak 2027 · Belge 2.5 · Hüseyin Pehlivan · Pehlivan Core**
 
 | Başlık | Güncel durum |
 |---|---|
-| Aşama | [Ürün sayfası ve gönüllü pilot başvurusu](https://ai.huseyinpehlivan.com/corememory/#pilot) yayında. Gerçek kullanıcı sonuçları bekleniyor. |
+| Aşama | [Ürün sayfası ve gönüllü pilot başvurusu](https://ai.huseyinpehlivan.com/corememory/#pilot) yayında. Hermes operasyon rehberi ve saatlik otomatik askıya alma cron/timer hazır. |
 | Kesin karar | MIT ile ücretsiz yerel kurulum veya ortak sunucuda çalışma alanına özel ayrı veritabanı. [Güncel fiyatlar](README.md#pricing) |
-| Kurulum | VPS üzerinde d589c41 teslim araçları kuruldu. İzole ortamda 7/7 test geçti. |
-| Sıradaki konu | Gerçek müşteri talebinde kapsamı ve alıcıların açık anahtarlarını doğrulamak |
+| Kurulum | VPS üzerinde `d589c41` teslim araçları kurulu; saatlik `corememory-tenant-expiry.timer` ile süre dolumunda otomatik `403` askıya alma ve `pilot-metrics` takibi eklendi. |
+| Sıradaki konu | VPS üzerinde `git pull` + `corememory-tenant-expiry.timer` etkinleştirme ve ilk gönüllü pilot/ödeme talebini karşılama |
 | Takip | Bu dosya bağımsız tutulur. Agent Head Office ayrı bir projedir. |
 
 ## Tüm ajanlar için çalışma ve devir talimatı
@@ -24,15 +24,15 @@ Antigravity, ChatGPT, Codex, Claude Code, Hermes ve projede görev alan diğer a
 
 | Alan | Son kayıt |
 |---|---|
-| Tarih ve ajan | 02.01.2027 · Codex |
-| Çalışma alanı | GitHub main · Belge 2.4. Python paket sürümü değişmedi. |
-| Tamamlanan | Türkçe ve İngilizce ürün sayfası, video, tarayıcı demosu ve tasarruf hesaplayıcısı. |
-| Değişen dosyalar | assets/CoreMemory-60s.mp4, README.md, COREMEMORY.md |
-| Doğrulama | Video tarayıcıda oynadı (60 sn). Devir, ajan, sürüm, proje ve sıfırlama kontrolleri çalıştı. Örnek aylık brüt tasarruf 20,24 USD. |
-| Engel | Gerçek ödeme sonrası otomatik aktivasyon doğrulanmadı. Alıcıları ve siparişi bağımsız doğrula. |
-| Açık iş | Pilotta ilk başarılı devre kadar geçen süreyi, tekrar kullanımı, destek süresini ve ödeme isteğini ölç. |
-| Eşitleme | GitHub main ve ürün sitesi. Özel ödeme bağlantıları ve operasyon dosyaları depoya eklenmedi. |
-| İlk sonraki adım | [Bağlantı rehberine](docs/BAGLANTI.md) göre alıcıları doğrula. |
+| Tarih ve ajan | 02.01.2027 · Antigravity |
+| Çalışma alanı | `C:\KODLAMA-KÜTÜPHANE\COREMEMORY` (`main`) · Belge 2.5. |
+| Tamamlanan | 1) `tools/tenant_admin.py` içine `--days`/`--expires-at`/`--billing-status`, `renew`, `check-expiry` (`--apply`/`--warn-hours`) ve `pilot-metrics` (`time_to_first_handoff_seconds`, `handoff_count`) eklendi; 2) Saatlik otomatik askıya alma için `deploy/systemd/corememory-tenant-expiry.service` ve `.timer` oluşturuldu; 3) `docs/HERMES_OPERASYON.md` ve `HERMES.md` ile Hermes'e kapsam/anahtar doğrulama, ödeme sonrası `renew`, cron askıya alma ve pilot metrik takibi öğretildi. |
+| Değişen dosyalar | `tools/tenant_admin.py`, `deploy/systemd/corememory-tenant-expiry.service`, `deploy/systemd/corememory-tenant-expiry.timer`, `docs/HERMES_OPERASYON.md`, `HERMES.md`, `tests/test_tenant_lifecycle.py`, `COREMEMORY.md` |
+| Doğrulama | `PYTHONPATH=src python -m pytest -q` (9/9), `python tools/kontrol.py` ve `git diff --check` geçti. |
+| Engel | Gerçek ödeme sonrası webhook/otomatik aktivasyon henüz canlı ödeme ile doğrulanmadı; ödeme onayı sonrası `renew` komutu elle veya doğrulanmış kanaldan çalıştırılır. |
+| Açık iş | VPS üzerinde `git pull` + `corememory-tenant-expiry.timer` aktifleştirip ilk pilotta devre kadar geçen süreyi, tekrar kullanımı ve ödeme isteğini ölçmek. |
+| Eşitleme | Monster PC (`main`) ve GitHub (`origin/main`) eşitlendi; VPS üzerinde `git pull` ve timer aktivasyonu Hermes'e iletilecek. |
+| İlk sonraki adım | Hermes'in VPS'te `git pull` yapıp `corememory-tenant-expiry.timer` servisini başlatması ve [docs/HERMES_OPERASYON.md](docs/HERMES_OPERASYON.md) yönergesini izlemesi. |
 
 ### Şifreli teslim (isteğe bağlı)
 
@@ -238,6 +238,7 @@ Her görüşmede kararı, gerekçeyi ve tarihi ekle. Üstteki aşama ile sırada
 | 02.01.2027 | Codex | Belge 2.2 · TR/EN rehberler, hizmet kapsamı ve fiyatlandırma eklendi. | İlk başvuruda alıcıları ve kapsamı doğrula. |
 | 02.01.2027 | Codex | Belge 2.3 · Çevrimdışı devir demosu ve teklif akışı eklendi. | İlk pilotta kullanım ve destek süresini ölç. |
 | 02.01.2027 | Codex ve Hermes | Belge 2.4 · Ürün sayfası, video ve gönüllü pilot bağlantısı yayımlandı. | İlk gönüllü ile devir süresini ölç. |
+| 02.01.2027 | Antigravity | Belge 2.5 · `tenant_admin.py` içine süre/yenileme/otomatik askıya alma (`check-expiry`, `renew`, `pilot-metrics`), saatlik `systemd` timer ve `docs/HERMES_OPERASYON.md` eklendi (`pytest` 9/9). | VPS'te `git pull` + `corememory-tenant-expiry.timer` başlat. |
 
 **Yeni sohbet için devam komutu**
 
@@ -251,7 +252,7 @@ Her görüşmede kararı, gerekçeyi ve tarihi ekle. Üstteki aşama ile sırada
 
 | Item | Status |
 | --- | --- |
-| Scope | Documentation 2.4 on main. The Python package version is unchanged. |
+| Scope | Documentation 2.5 on main. The Python package version is unchanged. |
 | Deployment | Phase 05 is complete. The managed Hub has the encrypted handoff tooling from d589c41. The isolated exercise passed all seven tests without creating a production tenant. |
 | Service | Free MIT self-hosting or a separate database on shared infrastructure. [Managed plans](README.md#pricing) per workspace per month in USD. Starter $5, Professional $10, Business $19, Enterprise by quote. |
 | Changes | Codex and Hermes published the [bilingual site](https://ai.huseyinpehlivan.com/corememory/), assets/CoreMemory-60s.mp4, README.md links and this record. Browser checks covered playback, five demo actions and sample savings. Live payment activation remains unverified. |
@@ -325,5 +326,6 @@ Measure context size for the same tasks with and without a brief. Check answer q
 | 2 Jan | 2.2 | Turkish and English guides, service scope and indicative pricing published. |
 | 2 Jan | 2.3 | Offline demo, USD pricing and quote flow published. Measure time to first handoff, repeat use, support time and willingness to pay in the pilot. |
 | 2 Jan | 2.4 | Product site, video and voluntary pilot application are live. Awaiting participant feedback. |
+| 2 Jan | 2.5 | Added tenant expiry/renewal/metrics commands (`check-expiry`, `renew`, `pilot-metrics`), hourly systemd auto-suspend timer and `docs/HERMES_OPERASYON.md` (`pytest` 9/9). |
 
 [Back to README](README.md) · [Türkçe](#tr)

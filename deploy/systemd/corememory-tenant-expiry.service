@@ -1,0 +1,11 @@
+[Unit]
+Description=CoreMemory tenant expiry check and automatic account suspension
+After=network.target
+
+[Service]
+Type=oneshot
+User=hermes
+Group=hermes
+WorkingDirectory=/home/hermes/agent-work/corememory
+Environment=PYTHONPATH=/home/hermes/agent-work/corememory/src
+ExecStart=/usr/bin/python3 /home/hermes/agent-work/corememory/tools/tenant_admin.py --data-dir /home/hermes/agent-work/corememory/data check-expiry --apply --warn-hours 72

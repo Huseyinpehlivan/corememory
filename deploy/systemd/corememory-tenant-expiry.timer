@@ -1,0 +1,10 @@
+[Unit]
+Description=Run CoreMemory tenant expiry and auto-suspension check hourly
+
+[Timer]
+OnCalendar=hourly
+Persistent=true
+Unit=corememory-tenant-expiry.service
+
+[Install]
+WantedBy=timers.target
