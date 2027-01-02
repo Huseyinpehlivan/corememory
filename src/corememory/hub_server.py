@@ -308,6 +308,7 @@ def ingest_sync_batch(
     duplicates = 0
     skeleton_nodes = 0
     skeleton_edges = 0
+    skeleton_removed = 0
 
     for raw_item in items:
         clean_item, _ = scrub_payload(raw_item, strip_local_only=True)
@@ -378,10 +379,11 @@ def ingest_sync_batch(
                 store.ensure_project(pid, last_indexed_commit=commit_ref)
             for deleted_rel in payload.get("deleted_files") or []:
                 store.delete_file_subgraph(pid, str(deleted_rel))
+            snapshot_ids: set[str] = set()
             for n in payload.get("nodes") or []:
                 if not isinstance(n, dict):
                     continue
-                store.upsert_node(
+                node_id = store.upsert_node(
                     pid,
                     kind=str(n.get("kind", "symbol")),
                     qualname=str(n.get("qualname", "")),
@@ -394,7 +396,13 @@ def ingest_sync_batch(
                     node_id=str(n.get("node_id", "")) or None,
                     commit=False,
                 )
+                snapshot_ids.add(node_id)
                 skeleton_nodes += 1
+            # A snapshot is the whole code graph, so it replaces the old one in this transaction.
+            # A delta has no nodes, and an empty snapshot is not proof that the code is gone.
+            if ptype == "graph_skeleton_snapshot" and snapshot_ids:
+                skeleton_removed += store.prune_structural_nodes(pid, snapshot_ids)
+                store.delete_structural_edges(pid)
             for e in payload.get("edges") or []:
                 if not isinstance(e, dict):
                     continue
@@ -415,6 +423,7 @@ def ingest_sync_batch(
         "duplicates_ignored": duplicates,
         "skeleton_nodes_upserted": skeleton_nodes,
         "skeleton_edges_upserted": skeleton_edges,
+        "skeleton_nodes_removed": skeleton_removed,
     }
 
 

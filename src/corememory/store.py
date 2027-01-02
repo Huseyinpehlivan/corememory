@@ -62,6 +62,11 @@ def _fts_query_sanitize(raw_query: str) -> str:
     return " OR ".join(quoted)
 
 
+# Code graph only. Memory and security nodes, and their links, are never in these lists.
+STRUCTURAL_KINDS = ("file", "symbol", "endpoint", "table", "doc")
+STRUCTURAL_RELATIONS = ("DEFINES", "CALLS", "IMPORTS", "EXPOSES_ROUTE", "READS_TABLE", "TESTS")
+
+
 class BrainStore:
     """Unified SQLite persistence and graph query engine for CoreMemory."""
 
@@ -327,6 +332,49 @@ class BrainStore:
             f"DELETE FROM nodes WHERE project_id = ? AND node_id IN ({placeholders})",
             (project_id, *node_ids),
         )
+
+    def delete_structural_edges(self, project_id: str) -> None:
+        """Remove the code graph edges of a project. The caller commits."""
+        self.conn.execute(
+            f"""
+            DELETE FROM edges
+            WHERE project_id = ? AND relation IN ({','.join('?' for _ in STRUCTURAL_RELATIONS)})
+            """,
+            (project_id, *STRUCTURAL_RELATIONS),
+        )
+
+    def prune_structural_nodes(self, project_id: str, keep_ids: set[str]) -> int:
+        """Remove code graph nodes of a project that are not in `keep_ids`. The caller commits.
+
+        Node ids are deterministic, so decision, error and security links stay in place and
+        apply again if the same symbol returns.
+        """
+        stale = [
+            r["node_id"]
+            for r in self.conn.execute(
+                f"""
+                SELECT node_id FROM nodes
+                WHERE project_id = ? AND kind IN ({','.join('?' for _ in STRUCTURAL_KINDS)})
+                """,
+                (project_id, *STRUCTURAL_KINDS),
+            )
+            if r["node_id"] not in keep_ids
+        ]
+        if stale:
+            # One JSON parameter: a large project would exceed the SQLite variable limit.
+            stale_json = json.dumps(stale)
+            self.conn.execute(
+                "DELETE FROM memory_fts WHERE entry_id IN (SELECT value FROM json_each(?))",
+                (stale_json,),
+            )
+            self.conn.execute(
+                """
+                DELETE FROM nodes
+                WHERE project_id = ? AND node_id IN (SELECT value FROM json_each(?))
+                """,
+                (project_id, stale_json),
+            )
+        return len(stale)
 
     def move_memory_links(self, project_id: str, old_id: str, new_id: str) -> None:
         """Attach decisions, errors and security guards of a renamed symbol to its new node."""
