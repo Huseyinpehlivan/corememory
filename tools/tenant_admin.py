@@ -100,11 +100,22 @@ def cmd_create(args: argparse.Namespace) -> dict[str, Any]:
 
     tenants_dir.mkdir(parents=True, exist_ok=True)
     db_file = tenants_dir / f"{tid}.db"
+    delivery = getattr(args, "delivery", None)
+    if os.path.lexists(db_file):
+        raise SystemExit("Database already exists. Inspect it before provisioning.")
+    writer_tok, reader_tok, hashed_tokens = _issue_token_pair(tid)
+    if delivery:
+        from handoff import seal
+        directory, writer_key, writer_fp, reader_key, reader_fp = delivery
+        try:
+            seal(Path(directory), tid, writer_tok, reader_tok,
+                 [(writer_key, writer_fp), (reader_key, reader_fp)])
+        except (ValueError, OSError, TypeError):
+            raise SystemExit("Delivery failed before activation. Check keys and output directory.") from None
     with BrainStore(db_file):
         pass
     _chmod_private(db_file)
 
-    writer_tok, reader_tok, hashed_tokens = _issue_token_pair(tid)
     now = datetime.now(timezone.utc).isoformat()
     reg["tenants"][tid] = {
         "display_name": args.name or tid,
@@ -119,6 +130,8 @@ def cmd_create(args: argparse.Namespace) -> dict[str, Any]:
     }
     _save_registry(reg_path, reg)
 
+    if delivery:
+        return {"status": "tenant_created", "tenant_id": tid, "delivery": "encrypted_files_ready"}
     hub_url = (args.hub_url or os.environ.get("COREMEMORY_HUB_URL", "https://memory.pehlivancore.com")).rstrip("/")
     return {
         "status": "tenant_created",
@@ -208,6 +221,9 @@ def main(argv: list[str] | None = None) -> int:
 
     p_c = sub.add_parser("create", help="Allocate a new physically isolated VPS tenant space")
     p_c.add_argument("tenant_id", help="Lowercase slug (e.g. acme-dev)")
+    p_c.add_argument("--delivery", nargs=5, metavar=("NEW_DIR", "WRITER_PEM", "WRITER_SHA256",
+                                                     "READER_PEM", "READER_SHA256"),
+                     help="Encrypt both roles to verified public keys instead of printing tokens")
     p_c.add_argument("--name", default="", help="Customer or team display name")
     p_c.add_argument("--contact", default="", help="Customer email or handle")
     p_c.add_argument("--plan", default="managed-vps", help="Plan label")
