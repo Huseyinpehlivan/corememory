@@ -6,11 +6,11 @@
 
 ## Türkçe
 
-**2 Ocak 2027 · Belge 2.3 · Hüseyin Pehlivan · Pehlivan Core**
+**2 Ocak 2027 · Belge 2.4 · Hüseyin Pehlivan · Pehlivan Core**
 
 | Başlık | Güncel durum |
 |---|---|
-| Aşama | Teknik kurulum tamamlandı. Yönetilen Hub için müşteri pilotu bekleniyor. |
+| Aşama | [Ürün sayfası ve gönüllü pilot başvurusu](https://ai.huseyinpehlivan.com/corememory/#pilot) yayında. Gerçek kullanıcı sonuçları bekleniyor. |
 | Kesin karar | MIT ile ücretsiz yerel kurulum veya ortak sunucuda çalışma alanına özel ayrı veritabanı. [Güncel fiyatlar](README.md#pricing) |
 | Kurulum | VPS üzerinde d589c41 teslim araçları kuruldu. İzole ortamda 7/7 test geçti. |
 | Sıradaki konu | Gerçek müşteri talebinde kapsamı ve alıcıların açık anahtarlarını doğrulamak |
@@ -25,13 +25,13 @@ Antigravity, ChatGPT, Codex, Claude Code, Hermes ve projede görev alan diğer a
 | Alan | Son kayıt |
 |---|---|
 | Tarih ve ajan | 02.01.2027 · Codex |
-| Çalışma alanı | GitHub main · Belge 2.3. Python paket sürümü değişmedi. |
-| Tamamlanan | Çevrimdışı devir demosu, iki dilde fayda ve maliyet örnekleri, teklif bağlantısı. |
-| Değişen dosyalar | README.md, tests/test_handoff_demo.py, COREMEMORY.md |
-| Doğrulama | Geçici SQLite ile yerel CLI denemesinde kayıt, yeni oturum, proje ayrımı, sürüm farkı ve yinelenen olay kontrol edildi. Ücretli API çağrısı yapılmadı. |
-| Engel | İlk müşteri açılışı için doğrulanmış alıcı anahtarları gerekir. |
+| Çalışma alanı | GitHub main · Belge 2.4. Python paket sürümü değişmedi. |
+| Tamamlanan | Türkçe ve İngilizce ürün sayfası, video, tarayıcı demosu ve tasarruf hesaplayıcısı. |
+| Değişen dosyalar | assets/CoreMemory-60s.mp4, README.md, COREMEMORY.md |
+| Doğrulama | Video tarayıcıda oynadı (60 sn). Devir, ajan, sürüm, proje ve sıfırlama kontrolleri çalıştı. Örnek aylık brüt tasarruf 20,24 USD. |
+| Engel | Gerçek ödeme sonrası otomatik aktivasyon doğrulanmadı. Alıcıları ve siparişi bağımsız doğrula. |
 | Açık iş | Pilotta ilk başarılı devre kadar geçen süreyi, tekrar kullanımı, destek süresini ve ödeme isteğini ölç. |
-| Eşitleme | Belge değişiklikleri GitHub ile sınırlıdır. Özel yapılandırmalar yayımlanmadı. |
+| Eşitleme | GitHub main ve ürün sitesi. Özel ödeme bağlantıları ve operasyon dosyaları depoya eklenmedi. |
 | İlk sonraki adım | [Bağlantı rehberine](docs/BAGLANTI.md) göre alıcıları doğrula. |
 
 ### Şifreli teslim (isteğe bağlı)
@@ -237,6 +237,7 @@ Her görüşmede kararı, gerekçeyi ve tarihi ekle. Üstteki aşama ile sırada
 | 02.01.2027 | Codex | Belge 2.1 · CI ve iki ayrı rol için şifreli teslim seçeneği eklendi. Windows üzerinde 7 test geçti. | Dağıtım öncesi CI sonuçlarını ve anahtar teslimini doğrula. |
 | 02.01.2027 | Codex | Belge 2.2 · TR/EN rehberler, hizmet kapsamı ve fiyatlandırma eklendi. | İlk başvuruda alıcıları ve kapsamı doğrula. |
 | 02.01.2027 | Codex | Belge 2.3 · Çevrimdışı devir demosu ve teklif akışı eklendi. | İlk pilotta kullanım ve destek süresini ölç. |
+| 02.01.2027 | Codex ve Hermes | Belge 2.4 · Ürün sayfası, video ve gönüllü pilot bağlantısı yayımlandı. | İlk gönüllü ile devir süresini ölç. |
 
 **Yeni sohbet için devam komutu**
 
@@ -250,10 +251,10 @@ Her görüşmede kararı, gerekçeyi ve tarihi ekle. Üstteki aşama ile sırada
 
 | Item | Status |
 | --- | --- |
-| Scope | Documentation 2.3 on main. The Python package version is unchanged. |
+| Scope | Documentation 2.4 on main. The Python package version is unchanged. |
 | Deployment | Phase 05 is complete. The managed Hub has the encrypted handoff tooling from d589c41. The isolated exercise passed all seven tests without creating a production tenant. |
 | Service | Free MIT self-hosting or a separate database on shared infrastructure. [Managed plans](README.md#pricing) per workspace per month in USD. Starter $5, Professional $10, Business $19, Enterprise by quote. |
-| Changes | Codex updated README.md, tests/test_handoff_demo.py and COREMEMORY.md on GitHub main. The local CLI exercise verified five handoff checks with temporary SQLite data. No customer workspace was created. |
+| Changes | Codex and Hermes published the [bilingual site](https://ai.huseyinpehlivan.com/corememory/), assets/CoreMemory-60s.mp4, README.md links and this record. Browser checks covered playback, five demo actions and sample savings. Live payment activation remains unverified. |
 | Next step | Before real onboarding, confirm the scope and verify both recipients through an independent channel. No production signup is part of this documentation update. |
 
 ### Encrypted credential delivery
@@ -323,5 +324,6 @@ Measure context size for the same tasks with and without a brief. Check answer q
 | 2 Jan | 2.0–2.1 | Tenant quotas, separate databases, encrypted credential delivery and Windows/Linux CI added. |
 | 2 Jan | 2.2 | Turkish and English guides, service scope and indicative pricing published. |
 | 2 Jan | 2.3 | Offline demo, USD pricing and quote flow published. Measure time to first handoff, repeat use, support time and willingness to pay in the pilot. |
+| 2 Jan | 2.4 | Product site, video and voluntary pilot application are live. Awaiting participant feedback. |
 
 [Back to README](README.md) · [Türkçe](#tr)
