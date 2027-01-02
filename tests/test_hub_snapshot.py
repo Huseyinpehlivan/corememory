@@ -2,13 +2,17 @@
 
 from __future__ import annotations
 
+import hashlib
+import json
+import threading
+import urllib.error
 from pathlib import Path
 from typing import Any
 
 import pytest
 
 from corememory.graph_indexer import GraphIndexer
-from corememory.hub_server import ingest_sync_batch
+from corememory.hub_server import create_hub_server, ingest_sync_batch
 from corememory.store import STRUCTURAL_KINDS, STRUCTURAL_RELATIONS, BrainStore
 from corememory.sync_client import HybridSyncClient
 
@@ -139,3 +143,63 @@ def test_failed_snapshot_keeps_the_old_graph(hub: BrainStore, tmp_path: Path) ->
         _push(hub, snapshot)
     hub.conn.rollback()  # the request handler closes the connection, which does the same
     assert _graph(hub, "demo") == before
+
+
+def _item(project: str, count: int, kind: str = "graph_skeleton_snapshot") -> dict[str, Any]:
+    nodes = [
+        {"kind": "symbol", "qualname": f"a.py::f{i}", "rel_path": "a.py"} for i in range(count)
+    ]
+    return {"project_id": project, "payload_type": kind, "payload": {"nodes": nodes, "edges": []}}
+
+
+@pytest.fixture()
+def tenant(tmp_path: Path):
+    """Push to a real Hub as a tenant with a quota of 10 nodes."""
+    token = "synthetic-tenant-token"
+    registry = tmp_path / "tenants" / "registry.json"
+    registry.parent.mkdir()
+    entry = {"token_sha256": hashlib.sha256(token.encode()).hexdigest(), "can_write": True}
+    registry.write_text(
+        json.dumps({"tenants": {"acme": {"max_nodes": 10, "tokens": [entry]}}}), encoding="utf-8"
+    )
+    server = create_hub_server(
+        host="127.0.0.1", port=0, db_path=tmp_path / "main.db", writer_tokens="owner:synthetic-owner"
+    )
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    client = HybridSyncClient(f"http://127.0.0.1:{server.server_address[1]}", token)
+
+    def push(*items: dict[str, Any]) -> tuple[int, dict[str, Any]]:
+        try:
+            return 200, client._request("POST", "/api/v1/sync/push", {"items": list(items)})
+        except urllib.error.HTTPError as exc:
+            return exc.code, json.loads(exc.read())
+
+    yield push, lambda: client._request("GET", "/api/v1/whoami")["current_nodes"]
+    server.shutdown()
+    server.server_close()
+
+
+def test_quota_does_not_count_the_replaced_graph(tenant) -> None:
+    push, current_nodes = tenant
+    assert push(_item("demo", 8))[0] == 200
+    assert push(_item("demo", 8))[0] == 200
+    assert push(_item("demo", 10))[0] == 200  # exactly at the limit
+    status, error = push(_item("demo", 11))
+    assert (status, error["error"]) == (403, "tenant_node_quota_exceeded")
+    assert (error["current_nodes"], error["requested_total_nodes"]) == (10, 11)
+    assert current_nodes() == 10
+
+
+def test_quota_still_counts_everything_else(tenant) -> None:
+    push, current_nodes = tenant
+    handoff = {
+        "project_id": "demo", "payload_type": "memory_handoff",
+        "payload": {"event_id": "ev-1", "title": "Title", "summary": "Summary"},
+    }
+    assert push(_item("demo", 6), handoff)[0] == 200
+    assert push(_item("other", 4))[0] == 403  # another project: 7 + 4
+    assert push(_item("demo", 4, "graph_skeleton_delta"))[0] == 403  # a delta replaces nothing
+    assert push(_item("demo", 10))[0] == 403  # the handoff node stays: 1 + 10
+    assert push(_item("demo", 9))[0] == 200
+    assert push(_item("demo", 5), _item("demo", 5))[0] == 403  # no discount for a repeated project
+    assert current_nodes() == 10

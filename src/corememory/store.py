@@ -343,6 +343,18 @@ class BrainStore:
             (project_id, *STRUCTURAL_RELATIONS),
         )
 
+    def count_structural_nodes(self, project_ids: set[str]) -> int:
+        """Count the code graph nodes of these projects."""
+        row = self.conn.execute(
+            f"""
+            SELECT COUNT(*) FROM nodes
+            WHERE project_id IN (SELECT value FROM json_each(?))
+              AND kind IN ({','.join('?' for _ in STRUCTURAL_KINDS)})
+            """,
+            (json.dumps(sorted(project_ids)), *STRUCTURAL_KINDS),
+        ).fetchone()
+        return int(row[0])
+
     def prune_structural_nodes(self, project_id: str, keep_ids: set[str]) -> int:
         """Remove code graph nodes of a project that are not in `keep_ids`. The caller commits.
 

@@ -515,6 +515,7 @@ class HubRequestHandler(BaseHTTPRequestHandler):
         *,
         incoming_projects: set[str],
         incoming_nodes: int = 0,
+        replaced_projects: set[str] | None = None,
     ) -> dict[str, Any] | None:
         if principal.max_projects > 0 and incoming_projects:
             existing = {
@@ -531,12 +532,16 @@ class HubRequestHandler(BaseHTTPRequestHandler):
                 }
         if principal.max_nodes > 0 and incoming_nodes > 0:
             cur_nodes = int(store.conn.execute("SELECT COUNT(*) FROM nodes").fetchone()[0])
-            if cur_nodes + incoming_nodes > principal.max_nodes:
+            # A snapshot replaces the old code graph of its project, so do not count both.
+            replaced_nodes = store.count_structural_nodes(replaced_projects or set())
+            total_nodes = cur_nodes - replaced_nodes + incoming_nodes
+            if total_nodes > principal.max_nodes:
                 return {
                     "error": "tenant_node_quota_exceeded",
                     "tenant_id": principal.tenant_id,
                     "max_nodes": principal.max_nodes,
                     "current_nodes": cur_nodes,
+                    "requested_total_nodes": total_nodes,
                 }
         return None
 
@@ -726,8 +731,20 @@ class HubRequestHandler(BaseHTTPRequestHandler):
                     for it in items
                     if isinstance(it, dict) and isinstance(it.get("payload"), dict)
                 )
+                replaced = {
+                    str(it.get("project_id") or "").strip()
+                    for it in items
+                    if isinstance(it, dict)
+                    and it.get("payload_type") == "graph_skeleton_snapshot"
+                    and isinstance(it.get("payload"), dict)
+                    and any(isinstance(n, dict) for n in it["payload"].get("nodes") or [])
+                }
                 q_err = self._check_tenant_quota(
-                    store, principal, incoming_projects=inc_projects, incoming_nodes=inc_nodes
+                    store,
+                    principal,
+                    incoming_projects=inc_projects,
+                    incoming_nodes=inc_nodes,
+                    replaced_projects=replaced,
                 )
                 if q_err is not None:
                     self._send_json(HTTPStatus.FORBIDDEN, q_err)
