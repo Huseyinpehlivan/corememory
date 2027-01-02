@@ -1,13 +1,13 @@
 # CoreMemory | Proje ve karar takibi
 
-**1 Ocak 2027 · Belge 1.5 · Hüseyin Pehlivan · Pehlivan Core**
+**2 Ocak 2027 · Belge 1.6 · Hüseyin Pehlivan · Pehlivan Core**
 
 | Başlık | Güncel durum |
 |---|---|
-| Aşama | 04 — Aktif Üretimde (Monster PC ↔ `https://memory.pehlivancore.com` çift yönlü canlı eşitleme tamamlandı) |
+| Aşama | 04 — Aktif Üretimde (8 proje `https://memory.pehlivancore.com` üzerinde canlı; Antigravity + Claude Code MCP bağlı; ChatGPT `/openapi.json` hazır) |
 | Kesin karar | Hibrit, firma bağımsız 3 sütunlu yazılım beyni + MIT açık kaynak GitHub deposu (`D01`–`D10`) |
-| Kurulum | Monster PC (`.env` + Antigravity MCP) ve Hermes VPS Hub (`127.0.0.1:3015`, `~13,2 MB` RAM, `0 B` swap) tam senkron çalışıyor. |
-| Sıradaki konu | Günlük projelerde (`Agent Head Office`, `ikas`, `php-worktime`) aktif kullanım, token tasarrufu takibi ve isteğe bağlı VPS yedekleme zamanlayıcısı |
+| Kurulum | Monster PC (`Antigravity` + `Claude Code` MCP + `.env`) ve Hermes VPS Hub (`127.0.0.1:3015`, `~13,2 MB` RAM, `0 B` swap) 8 projeyle senkron çalışıyor. |
+| Sıradaki konu | Yeni sohbette Hermes ile kota arasında yapılan ek çalışmaları senkronize etmek ve VPS'te `git pull` + restart ile `/openapi.json` uç noktasını canlıya açmak |
 | Takip | Bu dosya bağımsız tutulur. Agent Head Office ayrı bir projedir. |
 
 ## Tüm ajanlar için çalışma ve devir talimatı
@@ -18,15 +18,15 @@ Antigravity, ChatGPT, Codex, Claude Code, Hermes ve projede görev alan diğer a
 
 | Alan | Son kayıt |
 |---|---|
-| Tarih ve ajan | 01.01.2027 · Antigravity |
-| Çalışma alanı | `C:\KODLAMA-KÜTÜPHANE\COREMEMORY` · Yerel Git deposu (`main` dalı) + Antigravity `mcp_config.json` kaydı aktif. |
-| Tamamlanan | `tools/pair_vps.py` ile `antigravity` tokenı ekrana basılmadan yerel `.env` dosyasına kaydedildi; Monster PC'den `https://memory.pehlivancore.com` üzerine `agent-head-office` (62 dosya, 351 sembol, 127 doküman başlığı + PR #18 devri) ve `corememory` canlı eşitlendi; Monster PC'den yapılan `remote-brief` çağrısında hem Antigravity hem `hermes-worker` kayıtlarının aynı beyinde birleştiği doğrulandı. |
-| Değişen dosyalar | `COREMEMORY.md`, `tools/pair_vps.py`, `src/corememory/sync_client.py` |
-| Doğrulama | `tools/pair_vps.py` canlı senkron (`agent-head-office: synced`, `corememory: synced`), `remote-brief` çift yönlü doğrulama, `PYTHONPATH=src python -m pytest -q` (6/6), `python tools/kontrol.py` ve `git diff --check` geçti. |
-| Engel | Yok. Sistem uçtan uca canlı ve tam senkron. |
-| Açık iş | İsteğe bağlı genişletmeler (`Aşama 04/05`): Claude Code MCP kaydı, VPS günlük SQLite `.backup` zamanlayıcısı ve diğer projelerin (`ikas-yapay-zeka`, `ikas-seo`, `php-worktime`) indekslenmesi. |
-| Eşitleme | Monster PC (`main` + yerel `data/corememory.db`), GitHub (`origin/main`) ve Hermes VPS (`https://memory.pehlivancore.com`) **%100 eşitlendi**. |
-| İlk sonraki adım | Yeni bir proje oturumu başladığında `brain_brief` ve `brain_graph` çağırarak çalışmaya başlamak, oturum sonunda `brain_record` ve `brain_sync` ile devretmek. |
+| Tarih ve ajan | 02.01.2027 · Antigravity |
+| Çalışma alanı | `C:\KODLAMA-KÜTÜPHANE\COREMEMORY` · Yerel Git (`main`) + Antigravity & Claude Code MCP aktif. |
+| Tamamlanan | 1) Aktif 8 projenin tamamı (`corememory`, `agent-head-office`, `ikas-yapay-zeka`, `ikas-seo`, `aritk-sanal-ofis`, `php-worktime`, `christmas-tree`, `chemist-newyear`) 0-token `Tree-sitter` ile indekslenip `https://memory.pehlivancore.com`'a eşitlendi; 2) `Claude Code` (`~/.claude.json`) MCP kaydı ve global otomatik `CoreMemory` kuralları eklendi; 3) ChatGPT Custom GPT Actions için `/openapi.json`, `/api/v1/projects`, `/api/v1/record/{project_id}` ve `docs/BAGLANTI.md` tamamlandı. |
+| Değişen dosyalar | `COREMEMORY.md`, `src/corememory/hub_server.py`, `tests/test_corememory.py`, `docs/BAGLANTI.md` |
+| Doğrulama | `PYTHONPATH=src python -m pytest -q` (6/6, OpenAPI 3.1.0 + `/api/v1/projects` + `/api/v1/record` dahil), `python tools/kontrol.py`, `git diff --check` ve 8 projenin canlı HTTPS `remote-brief` okuması geçti. |
+| Engel | Yok. Not: 01.01.2027 akşamı Antigravity kotası dolduğunda Hüseyin Hermes ile çalışmaya devam etti (`origin/main` üzerinde çakışan commit yok). |
+| Açık iş | 1) Yeni sohbette Hüseyin'in Hermes ile kota arasında yaptığı çalışmaları öğrenip varsa `COREMEMORY.md` veya ilgili proje devirlerine birleştirmek; 2) Hermes'e VPS üzerinde `git pull && sudo systemctl restart corememory.service` yaptırarak `/openapi.json` uç noktasını canlıda aktif etmek. |
+| Eşitleme | Monster PC (`main`), GitHub (`origin/main`) ve `https://memory.pehlivancore.com` (8 proje verisi) eşitlendi; yalnızca yeni `/openapi.json` kodu VPS'te `git pull` + servis restart bekliyor. |
+| İlk sonraki adım | Yeni sohbette `COREMEMORY.md` ve `brain_brief("corememory")` okunacak, Hüseyin'den Hermes ile yapılan ara adımların özeti alınıp VPS `git pull` + restart tamamlanacak. |
 
 ### Her oturum başında
 
@@ -202,6 +202,7 @@ Her görüşmede kararı, gerekçeyi ve tarihi ekle. Üstteki aşama ile sırada
 | 01.01.2027 | Antigravity + Hermes | Belge 1.3: Canlı HTTPS `sync-push` (`corememory`: 98 düğüm, 362 kenar) ve `scrub_payload` 20-çağıranlı etki analizi (`L118-L147`) `13,2 MB` RAM ile doğrulandı. | Canlı `handoff + security-record + mükerrer event_id` testini tamamla ve Monster PC `.env` tokenını bağla. |
 | 01.01.2027 | Antigravity + Hermes | Belge 1.4 (`Aşama 03` Tamamlandı): Canlıda `cm-live-01` devir, `is_stale` commit kontrolü, `sec-live-01` güvenlik kalkanı (`GUARDS`) ve idempotent tekilleştirme eksiksiz doğrulandı. | Monster PC `.env` içine `antigravity` tokenını ekleyip diğer aktif projeleri (`Agent Head Office`, `ikas`) eşitle ve VPS SQLite yedeklemesini tanımla. |
 | 01.01.2027 | Antigravity + Hüseyin | Belge 1.5 (`Aşama 04` Canlı Üretim): `pair_vps.py` ile Monster PC `.env` eşleşti; `agent-head-office` (542 düğüm) ve `corememory` VPS ile çift yönlü eşitlendi (`remote-brief` ile doğrulandı). | Diğer projeleri (`ikas`, `php-worktime`) indeksleyip günlük çoklu ajan iş akışında kullan. |
+| 02.01.2027 | Antigravity | Belge 1.6: 8 aktif projenin tamamı VPS'e eşitlendi; Claude Code MCP ve global otomatik kurallar bağlandı; ChatGPT Actions `/openapi.json` + `docs/BAGLANTI.md` eklendi. | Yeni sohbette Hermes ile kota arasında yapılan çalışmaları birleştir ve VPS'te `git pull` + restart ile `/openapi.json`'u aktif et. |
 
 **Yeni sohbet için devam komutu**
 

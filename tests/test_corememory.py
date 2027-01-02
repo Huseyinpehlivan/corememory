@@ -434,6 +434,26 @@ def test_hybrid_vps_hub_sync_rbac_and_github_webhook(tmp_path: Path) -> None:
         with urllib.request.urlopen(req, timeout=5) as resp:
             hook_data = json.loads(resp.read().decode("utf-8"))
             assert hook_data["status"] == "webhook_processed"
+
+        # 5. OpenAPI 3.1.0 endpoint (for ChatGPT Actions) + projects list + single record endpoint
+        with urllib.request.urlopen(f"{base_url}/openapi.json", timeout=5) as resp:
+            oas = json.loads(resp.read().decode("utf-8"))
+            assert oas["openapi"] == "3.1.0"
+            assert "/api/v1/brief/{project_id}" in oas["paths"]
+
+        proj_list = observer_client._request("GET", "/api/v1/projects")
+        assert any(p["project_id"] == "pay-core" for p in proj_list["projects"])
+
+        rec_direct = writer_client._request(
+            "POST",
+            "/api/v1/record/pay-core",
+            {
+                "event_type": "decision",
+                "title": "ChatGPT remote decision",
+                "summary": "Enforce idempotency headers on checkout",
+            },
+        )
+        assert rec_direct["status"] == "recorded"
     finally:
         hub.shutdown()
         hub.server_close()

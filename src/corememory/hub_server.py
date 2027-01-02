@@ -33,6 +33,118 @@ from .visualizer import export_brain_html
 MAX_BODY_BYTES = 4 * 1024 * 1024  # 4 MiB safety cap
 
 
+def build_openapi_spec(public_url: str = "https://memory.pehlivancore.com") -> dict[str, Any]:
+    """Build an OpenAPI 3.1.0 schema compatible with ChatGPT Custom GPT Actions."""
+    meta = metadata_dict()
+    return {
+        "openapi": "3.1.0",
+        "info": {
+            "title": "CoreMemory Hybrid Software Brain API",
+            "version": meta["version"],
+            "description": (
+                "Self-hosted multi-agent engineering memory, zero-token Tree-sitter code "
+                "skeleton graph, and commit-bound security guardrails by Hüseyin Pehlivan "
+                "(Pehlivan Core — pehlivancore.com | huseyinpehlivan.com)."
+            ),
+            "license": {"name": "MIT", "url": "https://opensource.org/licenses/MIT"},
+        },
+        "servers": [{"url": public_url}],
+        "components": {
+            "securitySchemes": {
+                "BearerAuth": {"type": "http", "scheme": "bearer"},
+            }
+        },
+        "security": [{"BearerAuth": []}],
+        "paths": {
+            "/api/v1/projects": {
+                "get": {
+                    "operationId": "listProjects",
+                    "summary": "List all indexed projects in the CoreMemory brain.",
+                    "responses": {"200": {"description": "Registered projects list"}},
+                }
+            },
+            "/api/v1/brief/{project_id}": {
+                "get": {
+                    "operationId": "getProjectBrief",
+                    "summary": "Get compact session handoff brief, stale commit status, and active security guards.",
+                    "parameters": [
+                        {"name": "project_id", "in": "path", "required": True, "schema": {"type": "string"}},
+                        {"name": "branch", "in": "query", "required": False, "schema": {"type": "string", "default": "main"}},
+                        {"name": "commit", "in": "query", "required": False, "schema": {"type": "string"}},
+                    ],
+                    "responses": {"200": {"description": "Project handoff brief"}},
+                }
+            },
+            "/api/v1/graph/{project_id}": {
+                "get": {
+                    "operationId": "queryCodeGraph",
+                    "summary": "Inspect symbol line slices, blast-radius callers, and attached security guardrails.",
+                    "parameters": [
+                        {"name": "project_id", "in": "path", "required": True, "schema": {"type": "string"}},
+                        {"name": "target", "in": "query", "required": True, "schema": {"type": "string"}},
+                        {"name": "mode", "in": "query", "required": False, "schema": {"type": "string", "default": "impact"}},
+                        {"name": "depth", "in": "query", "required": False, "schema": {"type": "integer", "default": 2}},
+                    ],
+                    "responses": {"200": {"description": "Graph neighborhood and blast radius"}},
+                }
+            },
+            "/api/v1/recall/{project_id}": {
+                "get": {
+                    "operationId": "recallMemory",
+                    "summary": "Search architectural decisions, solved errors, security notes, and symbols.",
+                    "parameters": [
+                        {"name": "project_id", "in": "path", "required": True, "schema": {"type": "string"}},
+                        {"name": "q", "in": "query", "required": True, "schema": {"type": "string"}},
+                        {"name": "kind", "in": "query", "required": False, "schema": {"type": "string", "default": "all"}},
+                    ],
+                    "responses": {"200": {"description": "Matching memory records"}},
+                }
+            },
+            "/api/v1/security/delta/{project_id}": {
+                "get": {
+                    "operationId": "getSecurityDelta",
+                    "summary": "List only unscanned or modified functions since the last security scan.",
+                    "parameters": [
+                        {"name": "project_id", "in": "path", "required": True, "schema": {"type": "string"}},
+                    ],
+                    "responses": {"200": {"description": "Incremental security scan targets"}},
+                }
+            },
+            "/api/v1/record/{project_id}": {
+                "post": {
+                    "operationId": "recordProjectMemory",
+                    "summary": "Record a new handoff, architectural decision, solved error, or task (requires writer token).",
+                    "parameters": [
+                        {"name": "project_id", "in": "path", "required": True, "schema": {"type": "string"}},
+                    ],
+                    "requestBody": {
+                        "required": True,
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": ["event_type", "title", "summary"],
+                                    "properties": {
+                                        "event_type": {"type": "string", "enum": ["handoff", "decision", "error", "task"]},
+                                        "title": {"type": "string"},
+                                        "summary": {"type": "string"},
+                                        "branch": {"type": "string", "default": "main"},
+                                        "commit_ref": {"type": "string"},
+                                        "next_step": {"type": "string"},
+                                        "verification_status": {"type": "string", "enum": ["passed", "failed", "not_run"]},
+                                        "touched_targets": {"type": "array", "items": {"type": "string"}},
+                                    },
+                                }
+                            }
+                        },
+                    },
+                    "responses": {"200": {"description": "Recorded memory event"}},
+                }
+            },
+        },
+    }
+
+
 @dataclass(frozen=True)
 class AgentPrincipal:
     agent_id: str
@@ -282,12 +394,29 @@ class HubRequestHandler(BaseHTTPRequestHandler):
             )
             return
 
+        if path == "/openapi.json":
+            public_url = os.environ.get("COREMEMORY_HUB_URL", "https://memory.pehlivancore.com").strip()
+            self._send_json(HTTPStatus.OK, build_openapi_spec(public_url or "https://memory.pehlivancore.com"))
+            return
+
         principal = self._require_auth(write=False)
         if principal is None:
             return
 
         parts = [unquote(p) for p in path.strip("/").split("/") if p]
         with BrainStore(self.server.db_path) as store:
+            if parts == ["api", "v1", "projects"]:
+                rows = store.conn.execute(
+                    """
+                    SELECT p.project_id, p.display_name, p.last_indexed_commit, p.updated_at,
+                           (SELECT COUNT(*) FROM nodes n WHERE n.project_id = p.project_id) AS node_count
+                    FROM projects p
+                    ORDER BY p.updated_at DESC
+                    """
+                ).fetchall()
+                self._send_json(HTTPStatus.OK, {"projects": [dict(r) for r in rows]})
+                return
+
             if len(parts) == 4 and parts[:3] == ["api", "v1", "brief"]:
                 pid = parts[3]
                 branch = qs.get("branch", ["main"])[0]
@@ -427,6 +556,25 @@ class HubRequestHandler(BaseHTTPRequestHandler):
                     action=str(body.get("action", "acquire")),
                     note=str(body.get("note", "")),
                     ttl_minutes=int(body.get("ttl_minutes", 30)),
+                )
+                self._send_json(HTTPStatus.OK, res)
+                return
+
+            if len(parts) == 4 and parts[:3] == ["api", "v1", "record"]:
+                pid = parts[3]
+                res = store.record_event(
+                    pid,
+                    event_type=str(body.get("event_type", "decision")),
+                    title=str(body.get("title", "")),
+                    summary=str(body.get("summary", "")),
+                    branch=str(body.get("branch", "main")),
+                    commit_ref=str(body.get("commit_ref", "")),
+                    agent_id=principal.agent_id,
+                    next_step=str(body.get("next_step", "")),
+                    verification_status=str(body.get("verification_status", "not_run")),
+                    event_id=str(body.get("event_id", "")) or None,
+                    supersedes_id=str(body.get("supersedes_id", "")),
+                    touched_targets=list(body.get("touched_targets") or []),
                 )
                 self._send_json(HTTPStatus.OK, res)
                 return
