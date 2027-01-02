@@ -27,6 +27,8 @@ files = [
     "tools/brain_password.sh",
     "tools/backup_restore.py",
     "tools/token_benchmark.py",
+    "tools/tenant_admin.py",
+    "tools/connect_agents.py",
     "src/corememory/__init__.py",
     "src/corememory/store.py",
     "src/corememory/graph_indexer.py",

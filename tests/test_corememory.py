@@ -534,6 +534,108 @@ def test_hybrid_vps_hub_sync_rbac_and_github_webhook(tmp_path: Path) -> None:
         assert bench_json["status"] == "benchmark_completed"
         assert bench_json["all_suites_accurate"] is True
         assert bench_json["overall_net_token_savings_pct"] > 80.0
+
+        # 8. Managed VPS Multi-Tenant Space isolation, hot-reload, quota, and client connect wizard
+        t_create = subprocess.run(
+            [
+                sys.executable,
+                str(repo_root / "tools" / "tenant_admin.py"),
+                "--data-dir",
+                str(vps_db.parent),
+                "create",
+                "acme-team",
+                "--name",
+                "Acme Software",
+                "--max-projects",
+                "1",
+                "--hub-url",
+                base_url,
+            ],
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        t_info = json.loads(t_create.stdout)
+        t_writer_tok = t_info["credentials_shown_once"]["writer_token"]
+        t_reader_tok = t_info["credentials_shown_once"]["reader_token"]
+
+        # Ensure raw tokens are NEVER stored in registry.json (only SHA-256 hashes)
+        reg_raw = (vps_db.parent / "tenants" / "registry.json").read_text(encoding="utf-8")
+        assert t_writer_tok not in reg_raw
+        assert t_reader_tok not in reg_raw
+
+        # Customer connects with 1-command connect_agents.py (hot-reloaded by running Hub without restart!)
+        fake_home = tmp_path / "customer_home"
+        (fake_home / ".cursor").mkdir(parents=True)
+        conn_proc = subprocess.run(
+            [
+                sys.executable,
+                str(repo_root / "tools" / "connect_agents.py"),
+                "--url",
+                base_url,
+                "--env-file",
+                str(fake_home / ".env"),
+                "--token-stdin",
+                "--auto-wire",
+                "--home-dir",
+                str(fake_home),
+            ],
+            input=t_writer_tok + "\n",
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        conn_info = json.loads(conn_proc.stdout)
+        assert conn_info["tenant_id"] == "acme-team"
+        assert "cursor" in conn_info["auto_wired_agents"]
+
+        # Physical isolation check: Acme sees 0 projects (never sees owner's 'pay-core')
+        acme_writer = HybridSyncClient(hub_url=base_url, token=t_writer_tok)
+        acme_reader = HybridSyncClient(hub_url=base_url, token=t_reader_tok)
+        assert acme_reader._request("GET", "/api/v1/projects")["projects"] == []
+
+        # Acme records 1st project -> allowed; owner still does not see Acme's project
+        acme_writer._request(
+            "POST",
+            "/api/v1/record/acme-crm",
+            {"event_type": "handoff", "title": "Init CRM", "summary": "Isolated tenant project"},
+        )
+        assert len(acme_reader._request("GET", "/api/v1/projects")["projects"]) == 1
+        owner_projects = {p["project_id"] for p in observer_client._request("GET", "/api/v1/projects")["projects"]}
+        assert "acme-crm" not in owner_projects
+
+        # Quota check: Acme has max_projects=1, so 2nd project is rejected with 403
+        quota_code = 0
+        try:
+            acme_writer._request(
+                "POST",
+                "/api/v1/record/acme-second-app",
+                {"event_type": "handoff", "title": "Over quota", "summary": "Should be blocked"},
+            )
+        except urllib.error.HTTPError as exc:
+            quota_code = exc.code
+        assert quota_code == 403
+
+        # Instant suspend check without restarting Hub
+        subprocess.run(
+            [
+                sys.executable,
+                str(repo_root / "tools" / "tenant_admin.py"),
+                "--data-dir",
+                str(vps_db.parent),
+                "suspend",
+                "acme-team",
+            ],
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        susp_code = 0
+        try:
+            acme_reader._request("GET", "/api/v1/projects")
+        except urllib.error.HTTPError as exc:
+            susp_code = exc.code
+        assert susp_code == 403
     finally:
         hub.shutdown()
         hub.server_close()

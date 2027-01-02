@@ -254,7 +254,24 @@ def main(argv: list[str] | None = None) -> int:
     else:
         bak = create_online_backup(Path(args.db), Path(args.backup_dir), label=args.label, retain=args.retain)
         ver = verify_isolated_restore(Path(bak["backup_file"]))
-        out = {"status": "drill_passed", "backup": bak, "restore_verification": ver}
+        tenant_backups: list[dict[str, Any]] = []
+        tenants_dir = Path(args.db).parent / "tenants"
+        if tenants_dir.is_dir():
+            t_bak_root = Path(args.backup_dir) / "tenants"
+            for t_db in sorted(tenants_dir.glob("*.db")):
+                t_name = t_db.stem
+                t_bak = create_online_backup(
+                    t_db, t_bak_root / t_name, label=args.label, retain=args.retain
+                )
+                tenant_backups.append(
+                    {"tenant_id": t_name, "backup_file": t_bak["backup_file"], "counts": t_bak["counts"]}
+                )
+        out = {
+            "status": "drill_passed",
+            "backup": bak,
+            "restore_verification": ver,
+            "tenant_backups": tenant_backups,
+        }
 
     print(json.dumps(out, ensure_ascii=False, indent=2))
     return 0

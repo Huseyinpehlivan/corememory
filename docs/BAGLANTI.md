@@ -62,3 +62,24 @@ ChatGPT yerel diske erişemediği için doğrudan canlı HTTPS sunucusuna (`http
   ```bash
   cd /home/hermes/agent-work/corememory && bash tools/brain_password.sh
   ```
+
+## 7. Yönetilen İzole VPS Alanı Açma ve Müşteri Bağlantısı (Multi-Tenant Spaces)
+
+Sunucu sahibi (VPS üzerinde servisi yeniden başlatmadan anında izole müşteri/ekip alanı açmak için):
+```bash
+# Yeni fiziksel izole veritabanı (data/tenants/<alan>.db) ve SHA-256 hash'li anahtarlar üretir
+python3 tools/tenant_admin.py create ornek-ekip --name "Örnek Ekip" --contact "dev@ornek.com" --max-projects 5
+
+# Mevcut alanları ve kota kullanımını listele / askıya al / aktifleştir / anahtar yenile
+python3 tools/tenant_admin.py list
+python3 tools/tenant_admin.py suspend ornek-ekip
+python3 tools/tenant_admin.py resume ornek-ekip
+python3 tools/tenant_admin.py rotate ornek-ekip
+```
+
+Alan tahsis edilen kullanıcının kendi bilgisayarında tüm ajanlarını (Claude Code, Codex, Cursor) **tek komutla** bağlaması için:
+```bash
+git clone https://github.com/Huseyinpehlivan/corememory.git
+cd corememory
+python tools/connect_agents.py --url https://memory.pehlivancore.com --auto-wire
+```

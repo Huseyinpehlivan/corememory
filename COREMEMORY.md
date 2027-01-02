@@ -1,13 +1,13 @@
 # CoreMemory | Proje ve karar takibi
 
-**2 Ocak 2027 · Belge 1.9 · Hüseyin Pehlivan · Pehlivan Core**
+**2 Ocak 2027 · Belge 2.0 · Hüseyin Pehlivan · Pehlivan Core**
 
 | Başlık | Güncel durum |
 |---|---|
-| Aşama | 04 Tamamlandı → 05 Genişletme / Ürünleştirme Hazır (`%94,83` net token tasarrufu doğrulandı; 5 yerel ajan + VPS + ChatGPT `/openapi.json` hazır) |
-| Kesin karar | Hibrit, firma bağımsız 3 sütunlu yazılım beyni + MIT açık kaynak GitHub deposu (`D01`–`D12`) |
-| Kurulum | Monster PC (`Antigravity`, `Claude Code`, `Codex`, `Cursor`, `Yerel Hermes` MCP + otomatik kural) ve Hermes VPS Hub (`127.0.0.1:3015`, `~12,8 MB` RAM, `0 B` swap) 8 projeyle senkron çalışıyor. |
-| Sıradaki konu | Günlük üretim projelerinde otomatik kullanım; isteğe bağlı olarak `Aşama 05` altında çok kiracılı (multi-tenant) ticari VPS/SaaS paketlemesi |
+| Aşama | 05 Tamamlandı — Tam Üretim + Açık Kaynak & Yönetilen İzole VPS Alanı Sistemi (`D01`–`D13`) |
+| Kesin karar | İsteyen MIT açık kaynak olarak kendi kurar, isteyen Pehlivan Core ile iletişime geçip VPS üzerinde fiziksel izole alan (`data/tenants/<alan>.db`) alır |
+| Kurulum | Monster PC (5 ajan otomatik MCP bağlı) ve Hermes VPS Hub (`127.0.0.1:3015`, `~12,8 MB` RAM, çok kiracılı izole alan + günlük yedekleme aktif) tam senkronda. |
+| Sıradaki konu | Aktif projelerde (`ikas`, `Agent Head Office`, `php-worktime`) günlük geliştirme; talep geldiğinde `tools/tenant_admin.py create` ile tek komutta müşteri alanı açmak |
 | Takip | Bu dosya bağımsız tutulur. Agent Head Office ayrı bir projedir. |
 
 ## Tüm ajanlar için çalışma ve devir talimatı
@@ -18,15 +18,15 @@ Antigravity, ChatGPT, Codex, Claude Code, Hermes ve projede görev alan diğer a
 
 | Alan | Son kayıt |
 |---|---|
-| Tarih ve ajan | 02.01.2027 · Antigravity |
+| Tarih ve ajan | 02.01.2027 · Antigravity + Hermes |
 | Çalışma alanı | `C:\KODLAMA-KÜTÜPHANE\COREMEMORY` (`main`) ⇄ `/home/hermes/agent-work/corememory` (`memory.pehlivancore.com`) |
-| Tamamlanan | 1) Monster PC üzerindeki tüm kodlama ajanları (`Antigravity`, `Claude Code`, `OpenAI Codex`, `Cursor`, `Yerel Hermes Agent`) `corememory` MCP sunucusuna ve otomatik çalışma kuralına bağlandı; 2) `tools/token_benchmark.py` ile `tiktoken:cl100k_base` üzerinden 2 proje (`corememory` @ `4c1b8c2` ve `agent-head-office` @ `4f06e65`) × 3 görev (devir, hata/kalkan dilimi, `depth=2` etki alanı) resmi A/B deneyi tamamlandı: baz `126.506` token → CoreMemory `6.542` token (**`%94,83` net tasarruf**, `$0` ücretli özetleme maliyeti, `%100` doğruluk, `11.107 → 0` gereksiz bağlam satırı); 3) Açık kaynak dış kullanıcılar için `README.md` (TR/EN `v0.2.0`) ve `tools/brain_password.sh` ortam değişkeni esnekliği güncellendi. |
-| Değişen dosyalar | `COREMEMORY.md`, `README.md`, `tools/token_benchmark.py`, `tools/brain_password.sh`, `tools/kontrol.py`, `tests/test_corememory.py` (+ yerel ajan ayarları: `~/.claude/rules/corememory.md`, `~/.codex/config.toml`, `~/.codex/AGENTS.md`, `~/.cursor/mcp.json`, `AppData/Local/hermes/config.yaml` & `SOUL.md`) |
-| Doğrulama | Tam ve sıfır bağımlılıklı `PYTHONPATH=src python -m pytest -q` (6/6), `python tools/token_benchmark.py` (`%94,83` net tasarruf), `python tools/kontrol.py` ve `git diff --check` geçti. |
+| Tamamlanan | 1) `Aşama 05` kapsamında Hub sunucusuna sıfır ek RAM ve sıfır kesintiyle (`mtime` hot-reload) fiziksel izole çok kiracılı VPS alan desteği (`data/tenants/<tenant_id>.db`, yalnızca `SHA-256` token hash saklama, proje/düğüm kotası, `/api/v1/whoami`) eklendi; 2) Sunucu tarafı alan yönetim aracı `tools/tenant_admin.py` (`create/list/suspend/resume/rotate`) ve müşteri tarafı tek-komut kurulum sihirbazı `tools/connect_agents.py` (`--auto-wire`) yazıldı; 3) `tools/backup_restore.py` tüm kiracı veritabanlarını da otomatik yedekleyecek şekilde güncellendi; 4) `README.md` (TR/EN) ve `docs/BAGLANTI.md` içine "Ücretsiz Açık Kaynak Kurulum veya Pehlivan Core Yönetilen VPS Alanı" modeli eklendi. |
+| Değişen dosyalar | `COREMEMORY.md`, `README.md`, `docs/BAGLANTI.md`, `src/corememory/hub_server.py`, `tools/tenant_admin.py`, `tools/connect_agents.py`, `tools/backup_restore.py`, `tools/kontrol.py`, `tests/test_corememory.py` |
+| Doğrulama | Fiziksel kiracı izolasyonu, kota aşımı (`403`), anlık askıya alma (`403`), ham token saklamama ve `connect_agents.py` otomatik bağlama testleri dahil tam ve sıfır bağımlılıklı `PYTHONPATH=src python -m pytest -q` (6/6), `python tools/kontrol.py` ve `git diff --check` geçti. |
 | Engel | Yok. |
-| Açık iş | Çekirdek (`Aşama 00–04`) tamamlandı. İsteğe bağlı `Aşama 05`: çok kiracılı SaaS / yönetilen VPS ürünleştirme katmanı (kiracı izolasyonu, API anahtarı paneli, abonelik/kota). |
+| Açık iş | Yok — `Aşama 00` ile `Aşama 05` arasındaki tüm fazlar tamamlandı ve canlıya alındı. |
 | Eşitleme | Monster PC (`main`), GitHub (`origin/main`) ve `https://memory.pehlivancore.com` eşitlendi. |
-| İlk sonraki adım | Tüm kodlama projelerinde arka planda otomatik çalışan CoreMemory ile üretime devam et; ticari SaaS kararı alınırsa `Aşama 05` çok kiracılı yönetim katmanını başlat. |
+| İlk sonraki adım | Yeni müşteri/ekip talebi geldiğinde VPS üzerinde `python3 tools/tenant_admin.py create <alan-adi>` komutunu çalıştırıp çıkan bağlantıyı paylaş. |
 
 ### Her oturum başında
 
@@ -155,7 +155,7 @@ Hüseyin'in belirlediği stratejik hedef doğrultusunda CoreMemory, AI model sa�
 | 02 · VPS hazırlığı | Tamamlandı | `https://memory.pehlivancore.com` canlı (`12,7 MB` RAM, `0 B` swap, SSL aktif, RBAC `200/401/403` 5/5 doğrulandı) |
 | 03 · Hibrit pilot | Tamamlandı | Canlıda yazıcı/gözlemci RBAC, bayat commit uyarısı, güvenlik kalkanı (`GUARDS`) ve mükerrer kayıt engeli doğrulandı |
 | 04 · Değerlendirme | Tamamlandı | `tiktoken:cl100k_base` A/B deneyi (`tools/token_benchmark.py`): `corememory` `%91,66` (`48.709 → 4.064` token), `agent-head-office` `%96,81` (`77.797 → 2.478` token), toplam **`%94,83` net tasarruf**, `$0` API maliyeti, `%100` doğruluk, VPS `12,8 MB` RAM |
-| 05 · Genişletme | Hazır | 5 yerel ajan + VPS + ChatGPT `/openapi.json` bağlandı; sonraki olası adım çok kiracılı SaaS / yönetilen VPS paketlemesi |
+| 05 · Genişletme | Tamamlandı | 5 yerel ajan + ChatGPT `/openapi.json` + `/brain/` bağlandı; `tools/tenant_admin.py` ve `tools/connect_agents.py` ile fiziksel izole VPS müşteri alanı sistemi devreye alındı |
 
 ### Kurulum aşamasına geçildiğinde
 
@@ -183,6 +183,7 @@ Hüseyin'in belirlediği stratejik hedef doğrultusunda CoreMemory, AI model sa�
 | 01.01.2027 | D10 | `K07` yayın kararı kesinleşti: Hüseyin'in onayıyla `https://github.com/Huseyinpehlivan/corememory` MIT lisanslı açık kaynak (`public`) GitHub deposu olarak yayınlandı. |
 | 01.01.2027 | D11 | Görsel Beyin Haritası (`/brain/`) ve çoklu ajan erişimi: VPS üzerinde `tools/brain_web.py` + `corememory-brain-web.timer` (15 dk) ile sıfır harici JS bağımlılıklı tek dosya HTML graf üretilip Nginx HTTP Basic Auth (`no-store`, `noindex`) arkasında sunulacak; ChatGPT Actions dahil istemciler `/openapi.json` ve Bearer RBAC ile bağlanacak. |
 | 01.01.2027 | D12 | Üretim dili değerlendirmesi (`Python` vs `Blood`): Hermes araştırması sonucunda VPS'e ek derleyici/araç zinciri indirilmemesi ve `~13–26 MB` RAM ile çalışan sıfır bağımlılıklı Python çekirdeğinde kalınması kararlaştırıldı. |
+| 02.01.2027 | D13 | Çift yönlü dağıtım ve hizmet modeli kesinleşti: İsteyen MIT açık kaynak depoyu indirip kendi sisteminde ücretsiz kullanacak, isteyen Pehlivan Core ile iletişime geçerek VPS Hub üzerinde fiziksel olarak ayrı SQLite veritabanına (`data/tenants/<alan>.db`) ve SHA-256 hash'li özel anahtarlara sahip yönetilen izole alan alabilecek (`tools/tenant_admin.py` + `tools/connect_agents.py`). |
 
 Her görüşmede kararı, gerekçeyi ve tarihi ekle. Üstteki aşama ile sıradaki konuyu güncelle. Tamamlanan teknik adımlara test veya commit kanıtı ekle.
 
@@ -208,6 +209,7 @@ Her görüşmede kararı, gerekçeyi ve tarihi ekle. Üstteki aşama ile sırada
 | 02.01.2027 | Antigravity + Hermes | Belge 1.7: Telegram üzerinden Hermes'in kota arası çalışmaları (`tools/brain_web.py`, `tools/brain_password.sh`, `/brain/` Basic Auth + parola rotasyonu, `sec-core-01` tekilleştirmesi, SQLite yedeği) SHA-256 doğrulamasıyla birleştirildi; 4 eksik proje commit/tree referansı, 2. sütun karar kayıtları (`D01`–`D12`), sıfır bağımlılıklı `pytest` 6/6 uyumu ve `"Tüm projeler"` Özet Mod graf görünümü tamamlanıp GitHub + VPS'e eşitlendi. | Günlük geliştirmelerde `Aşama 04` token ölçümlerini topla ve yedek geri yükleme tatbikatını tamamla. |
 | 02.01.2027 | Antigravity + Hermes | Belge 1.8: Çevrimiçi SQLite yedekleme ve izole geçici Hub + `/brain/` geri yükleme doğrulama aracı (`tools/backup_restore.py` + günlük `corememory-backup.timer`) eklendi; Bölüm 6'daki son kurulum/felaket kurtarma maddesi (7/7) Monster PC ve VPS üzerinde doğrulandı. | Günlük proje geliştirmelerinde `Aşama 04` token tasarrufu ölçümlerini biriktir. |
 | 02.01.2027 | Antigravity | Belge 1.9 (`Aşama 04` Tamamlandı): Tüm yerel ajanlar (`Antigravity`, `Claude Code`, `Codex`, `Cursor`, `Yerel Hermes`) otomatik CoreMemory döngüsüne bağlandı; `tools/token_benchmark.py` ile 2 proje × 3 görev `tiktoken` A/B deneyi **`%94,83` net token tasarrufu** (`126.506 → 6.542` token, `$0` API maliyeti, `%100` doğruluk) ile doğrulandı ve `README.md` (`v0.2.0` TR/EN) güncellendi. | Tüm projelerde otomatik CoreMemory ile üretime devam et; istenirse `Aşama 05` ticari SaaS/VPS katmanını planla. |
+| 02.01.2027 | Antigravity + Hermes | Belge 2.0 (`Aşama 05` Tamamlandı): İsteyenin açık kaynak kurabildiği, isteyenin Pehlivan Core'dan fiziksel izole VPS alanı (`data/tenants/<alan>.db`) alabildiği çok kiracılı sistem (`tools/tenant_admin.py` + `tools/connect_agents.py` + `/api/v1/whoami` + kota/askıya alma) tamamlanıp GitHub ve VPS'te doğrulandı. | Günlük projelerde üretime devam et; talep geldiğinde `tenant_admin.py create` ile alan aç. |
 
 **Yeni sohbet için devam komutu**
 

@@ -56,6 +56,13 @@ def build_openapi_spec(public_url: str = "https://memory.pehlivancore.com") -> d
         },
         "security": [{"BearerAuth": []}],
         "paths": {
+            "/api/v1/whoami": {
+                "get": {
+                    "operationId": "getAuthenticatedTenantProfile",
+                    "summary": "Return authenticated agent identity, isolated tenant space ID, and quota usage.",
+                    "responses": {"200": {"description": "Tenant and agent profile"}},
+                }
+            },
             "/api/v1/projects": {
                 "get": {
                     "operationId": "listProjects",
@@ -149,6 +156,96 @@ def build_openapi_spec(public_url: str = "https://memory.pehlivancore.com") -> d
 class AgentPrincipal:
     agent_id: str
     can_write: bool
+    tenant_id: str = "default"
+    db_path: Path | None = None
+    status: str = "active"
+    max_projects: int = 0
+    max_nodes: int = 0
+
+
+_TENANT_SLUG_RE_CHARS = frozenset("abcdefghijklmnopqrstuvwxyz0123456789_-")
+
+
+def is_valid_tenant_slug(slug: str) -> bool:
+    """Ensure tenant_id is a safe lowercase filename slug (prevents path traversal)."""
+    if not slug or len(slug) < 2 or len(slug) > 40 or slug == "default":
+        return False
+    if slug[0] in ("-", "_"):
+        return False
+    return all(ch in _TENANT_SLUG_RE_CHARS for ch in slug)
+
+
+class TenantRegistryStore:
+    """Hot-reloading SHA-256 token registry for physically isolated VPS tenant spaces."""
+
+    def __init__(self, base_data_dir: Path, registry_path: Path | None = None) -> None:
+        self.tenants_dir = base_data_dir / "tenants"
+        self.registry_path = registry_path or (self.tenants_dir / "registry.json")
+        self._cached_mtime: float = -1.0
+        self._cached_entries: list[tuple[str, AgentPrincipal]] = []
+
+    def _reload_if_needed(self) -> list[tuple[str, AgentPrincipal]]:
+        if not self.registry_path.is_file():
+            self._cached_mtime = -1.0
+            self._cached_entries = []
+            return self._cached_entries
+        try:
+            mtime = self.registry_path.stat().st_mtime
+        except OSError:
+            return self._cached_entries
+        if mtime == self._cached_mtime:
+            return self._cached_entries
+
+        try:
+            raw = json.loads(self.registry_path.read_text(encoding="utf-8"))
+        except Exception:
+            return self._cached_entries
+
+        entries: list[tuple[str, AgentPrincipal]] = []
+        tenants_map = raw.get("tenants") or {}
+        if isinstance(tenants_map, dict):
+            for tid, meta in tenants_map.items():
+                if not isinstance(meta, dict) or not is_valid_tenant_slug(str(tid)):
+                    continue
+                status = str(meta.get("status") or "active")
+                max_proj = int(meta.get("max_projects") or 0)
+                max_nodes = int(meta.get("max_nodes") or 0)
+                t_db = self.tenants_dir / f"{tid}.db"
+                for tok_item in meta.get("tokens") or []:
+                    if not isinstance(tok_item, dict):
+                        continue
+                    tok_hash = str(tok_item.get("token_sha256") or "").strip().lower()
+                    aid = str(tok_item.get("agent_id") or f"{tid}-agent").strip()
+                    writable = bool(tok_item.get("can_write", False))
+                    if len(tok_hash) == 64:
+                        entries.append(
+                            (
+                                tok_hash,
+                                AgentPrincipal(
+                                    agent_id=aid,
+                                    can_write=writable,
+                                    tenant_id=str(tid),
+                                    db_path=t_db,
+                                    status=status,
+                                    max_projects=max_proj,
+                                    max_nodes=max_nodes,
+                                ),
+                            )
+                        )
+        self._cached_mtime = mtime
+        self._cached_entries = entries
+        return self._cached_entries
+
+    def authenticate_token(self, candidate: str) -> AgentPrincipal | None:
+        entries = self._reload_if_needed()
+        if not entries:
+            return None
+        cand_hash = hashlib.sha256(candidate.encode("utf-8")).hexdigest().lower()
+        matched: AgentPrincipal | None = None
+        for known_hash, principal in entries:
+            if hmac.compare_digest(known_hash, cand_hash):
+                matched = principal
+        return matched
 
 
 def parse_token_registry(
@@ -181,8 +278,9 @@ def parse_token_registry(
 def authenticate_bearer(
     auth_header: str,
     registry: dict[str, AgentPrincipal],
+    tenant_store: TenantRegistryStore | None = None,
 ) -> AgentPrincipal | None:
-    """Verify `Authorization: Bearer <token>` in constant time."""
+    """Verify `Authorization: Bearer <token>` against owner env tokens and isolated tenant spaces."""
     if not auth_header or not auth_header.lower().startswith("bearer "):
         return None
     candidate = auth_header[7:].strip()
@@ -192,7 +290,11 @@ def authenticate_bearer(
     for known_tok, principal in registry.items():
         if hmac.compare_digest(known_tok.encode("utf-8"), candidate.encode("utf-8")):
             matched = principal
-    return matched
+    if matched is not None:
+        return matched
+    if tenant_store is not None:
+        return tenant_store.authenticate_token(candidate)
+    return None
 
 
 def ingest_sync_batch(
@@ -317,7 +419,7 @@ def ingest_sync_batch(
 
 
 class HubHTTPServer(ThreadingHTTPServer):
-    """Threaded HTTP server carrying Hub database path and auth configuration."""
+    """Threaded HTTP server carrying Hub database path, owner auth, and isolated tenant spaces."""
 
     def __init__(
         self,
@@ -325,11 +427,13 @@ class HubHTTPServer(ThreadingHTTPServer):
         db_path: Path,
         token_registry: dict[str, AgentPrincipal],
         github_webhook_secret: str = "",
+        tenants_registry_path: Path | None = None,
     ) -> None:
         super().__init__(server_address, HubRequestHandler)
         self.db_path = db_path
         self.token_registry = token_registry
         self.github_webhook_secret = github_webhook_secret
+        self.tenant_store = TenantRegistryStore(db_path.parent, tenants_registry_path)
 
 
 class HubRequestHandler(BaseHTTPRequestHandler):
@@ -370,9 +474,16 @@ class HubRequestHandler(BaseHTTPRequestHandler):
         principal = authenticate_bearer(
             self.headers.get("Authorization", ""),
             self.server.token_registry,
+            self.server.tenant_store,
         )
         if principal is None:
             self._send_json(HTTPStatus.UNAUTHORIZED, {"error": "unauthorized"})
+            return None
+        if principal.status != "active":
+            self._send_json(
+                HTTPStatus.FORBIDDEN,
+                {"error": "tenant_suspended", "tenant_id": principal.tenant_id},
+            )
             return None
         if write and not principal.can_write:
             self._send_json(
@@ -381,6 +492,44 @@ class HubRequestHandler(BaseHTTPRequestHandler):
             )
             return None
         return principal
+
+    def _resolve_db_path(self, principal: AgentPrincipal) -> Path:
+        if principal.db_path is not None:
+            principal.db_path.parent.mkdir(parents=True, exist_ok=True)
+            return principal.db_path
+        return self.server.db_path
+
+    def _check_tenant_quota(
+        self,
+        store: BrainStore,
+        principal: AgentPrincipal,
+        *,
+        incoming_projects: set[str],
+        incoming_nodes: int = 0,
+    ) -> dict[str, Any] | None:
+        if principal.max_projects > 0 and incoming_projects:
+            existing = {
+                r["project_id"]
+                for r in store.conn.execute("SELECT project_id FROM projects").fetchall()
+            }
+            total_projects = len(existing | incoming_projects)
+            if total_projects > principal.max_projects:
+                return {
+                    "error": "tenant_project_quota_exceeded",
+                    "tenant_id": principal.tenant_id,
+                    "max_projects": principal.max_projects,
+                    "requested_total_projects": total_projects,
+                }
+        if principal.max_nodes > 0 and incoming_nodes > 0:
+            cur_nodes = int(store.conn.execute("SELECT COUNT(*) FROM nodes").fetchone()[0])
+            if cur_nodes + incoming_nodes > principal.max_nodes:
+                return {
+                    "error": "tenant_node_quota_exceeded",
+                    "tenant_id": principal.tenant_id,
+                    "max_nodes": principal.max_nodes,
+                    "current_nodes": cur_nodes,
+                }
+        return None
 
     def do_GET(self) -> None:
         parsed = urlparse(self.path)
@@ -404,7 +553,25 @@ class HubRequestHandler(BaseHTTPRequestHandler):
             return
 
         parts = [unquote(p) for p in path.strip("/").split("/") if p]
-        with BrainStore(self.server.db_path) as store:
+        with BrainStore(self._resolve_db_path(principal)) as store:
+            if parts == ["api", "v1", "whoami"]:
+                p_cnt = int(store.conn.execute("SELECT COUNT(*) FROM projects").fetchone()[0])
+                n_cnt = int(store.conn.execute("SELECT COUNT(*) FROM nodes").fetchone()[0])
+                self._send_json(
+                    HTTPStatus.OK,
+                    {
+                        "tenant_id": principal.tenant_id,
+                        "agent_id": principal.agent_id,
+                        "can_write": principal.can_write,
+                        "status": principal.status,
+                        "max_projects": principal.max_projects,
+                        "max_nodes": principal.max_nodes,
+                        "current_projects": p_cnt,
+                        "current_nodes": n_cnt,
+                    },
+                )
+                return
+
             if parts == ["api", "v1", "projects"]:
                 rows = store.conn.execute(
                     """
@@ -534,11 +701,27 @@ class HubRequestHandler(BaseHTTPRequestHandler):
             return
 
         parts = [unquote(p) for p in path.strip("/").split("/") if p]
-        with BrainStore(self.server.db_path) as store:
+        with BrainStore(self._resolve_db_path(principal)) as store:
             if path == "/api/v1/sync/push":
                 items = body.get("items")
                 if not isinstance(items, list):
                     self._send_json(HTTPStatus.BAD_REQUEST, {"error": "items_list_required"})
+                    return
+                inc_projects = {
+                    str(it.get("project_id") or "").strip()
+                    for it in items
+                    if isinstance(it, dict) and str(it.get("project_id") or "").strip()
+                }
+                inc_nodes = sum(
+                    len((it.get("payload") or {}).get("nodes") or [])
+                    for it in items
+                    if isinstance(it, dict) and isinstance(it.get("payload"), dict)
+                )
+                q_err = self._check_tenant_quota(
+                    store, principal, incoming_projects=inc_projects, incoming_nodes=inc_nodes
+                )
+                if q_err is not None:
+                    self._send_json(HTTPStatus.FORBIDDEN, q_err)
                     return
                 res = ingest_sync_batch(
                     store, items, authenticated_agent=principal.agent_id
@@ -548,6 +731,10 @@ class HubRequestHandler(BaseHTTPRequestHandler):
 
             if len(parts) == 4 and parts[:3] == ["api", "v1", "leases"]:
                 pid = parts[3]
+                q_err = self._check_tenant_quota(store, principal, incoming_projects={pid})
+                if q_err is not None:
+                    self._send_json(HTTPStatus.FORBIDDEN, q_err)
+                    return
                 res = store.manage_lease(
                     pid,
                     branch=str(body.get("branch", "main")),
@@ -562,6 +749,10 @@ class HubRequestHandler(BaseHTTPRequestHandler):
 
             if len(parts) == 4 and parts[:3] == ["api", "v1", "record"]:
                 pid = parts[3]
+                q_err = self._check_tenant_quota(store, principal, incoming_projects={pid})
+                if q_err is not None:
+                    self._send_json(HTTPStatus.FORBIDDEN, q_err)
+                    return
                 res = store.record_event(
                     pid,
                     event_type=str(body.get("event_type", "decision")),
@@ -590,17 +781,26 @@ def create_hub_server(
     writer_tokens: str | None = None,
     reader_tokens: str | None = None,
     github_webhook_secret: str | None = None,
+    tenants_registry_path: str | Path | None = None,
 ) -> HubHTTPServer:
     """Instantiate a ready-to-serve `HubHTTPServer`."""
+    resolved_db = Path(db_path)
+    t_reg_env = os.environ.get("COREMEMORY_TENANTS_REGISTRY", "").strip()
+    resolved_t_reg = (
+        Path(tenants_registry_path)
+        if tenants_registry_path is not None
+        else (Path(t_reg_env) if t_reg_env else None)
+    )
     registry = parse_token_registry(writer_tokens, reader_tokens)
-    if not registry:
+    has_tenants = (resolved_t_reg or (resolved_db.parent / "tenants" / "registry.json")).is_file()
+    if not registry and not has_tenants:
         raise ValueError(
             "Refusing to start CoreMemory Hub without authentication tokens. "
-            "Set COREMEMORY_WRITER_TOKENS and/or COREMEMORY_READER_TOKENS."
+            "Set COREMEMORY_WRITER_TOKENS / COREMEMORY_READER_TOKENS or create a tenant via tools/tenant_admin.py."
         )
     gh_secret = (
         github_webhook_secret
         if github_webhook_secret is not None
         else os.environ.get("COREMEMORY_GITHUB_WEBHOOK_SECRET", "")
     )
-    return HubHTTPServer((host, port), Path(db_path), registry, gh_secret)
+    return HubHTTPServer((host, port), resolved_db, registry, gh_secret, resolved_t_reg)

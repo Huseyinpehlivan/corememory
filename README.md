@@ -76,6 +76,30 @@ Hazır `Docker Compose`, `systemd` servis/timer birimleri ve `Nginx` ters vekil 
 
 ---
 
+## İki Kullanım Modeli: Açık Kaynak Kurulum veya Yönetilen VPS Alanı | Open-Source Self-Host or Managed VPS Space
+
+CoreMemory hem tamamen özgür açık kaynak kurulum hem de sunucu yönetimiyle uğraşmak istemeyenler için hazır izole VPS alanı modeliyle çalışır:
+
+### 1. Kendi Sisteminizde Ücretsiz Kullanın (MIT Self-Hosted)
+- Depodaki tüm çekirdek motor, MCP sunucusu, VPS Hub, görsel `/brain/` haritası ve yedekleme araçları **MIT Lisansı** altında tamamen açıktır.
+- Klonlayıp kendi bilgisayarınızda çevrimdışı (SQLite) veya kendi VPS sunucunuzda hiçbir kısıtlama olmadan ücretsiz çalıştırabilirsiniz.
+
+### 2. Bizden Hazır İzole VPS Alanı Alın (Managed Hub Space — Pehlivan Core)
+- VPS kurulumu, SSL/Nginx yapılandırması, güvenlik sıkılaştırması ve günlük yedeklemeyle uğraşmak istemiyorsanız bizimle iletişime geçerek **Pehlivan Core** altyapısı üzerinde kendinize veya ekibinize özel **fiziksel olarak ayrı veritabanına (`<alan>.db`) sahip izole CoreMemory VPS alanı** talep edebilirsiniz:
+  - Fiziksel dosya düzeyinde izole SQLite yazılım beyni (ham kaynak kodunuz sunucuya çıkmaz, yalnızca kod gövdesiz iskelet graf ve sterilize devir/karar hafızası eşitlenir),
+  - Yazıcı (`Claude Code`, `Codex`, `Antigravity`, `Cursor`) ve salt okunur (`ChatGPT Actions /openapi.json`) ayrı Bearer erişim anahtarları,
+  - Tek komutla yerel ajan bağlantısı:
+    ```bash
+    git clone https://github.com/Huseyinpehlivan/corememory.git
+    cd corememory
+    python tools/connect_agents.py --url https://memory.pehlivancore.com --auto-wire
+    ```
+- **İletişim / Managed Space Inquiries:** [pehlivancore.com](https://pehlivancore.com) · [huseyinpehlivan.com](https://huseyinpehlivan.com) · `huseyin@huseyinpehlivan.com`
+
+> **EN — Managed Isolated VPS Space:** Prefer zero server maintenance? Anyone can self-host CoreMemory for free under the MIT License, or contact **Pehlivan Core** ([pehlivancore.com](https://pehlivancore.com) · `huseyin@huseyinpehlivan.com`) to get a physically isolated tenant database space + writer/observer tokens on our managed VPS Hub and connect all local coding agents with a single command (`python tools/connect_agents.py --auto-wire`).
+
+---
+
 ## Lisans ve Geliştirici | License & Author
 
 - **Yazar / Author:** Hüseyin Pehlivan — **Pehlivan Core**
