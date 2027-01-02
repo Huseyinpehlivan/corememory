@@ -25,14 +25,14 @@ Antigravity, ChatGPT, Codex, Claude Code, Hermes ve projede görev alan diğer a
 | Alan | Son kayıt |
 |---|---|
 | Tarih ve ajan | 02.01.2027 · Claude Code |
-| Çalışma alanı | `C:\KODLAMA-KÜTÜPHANE\COREMEMORY-php` (`feat/php-graph-paket1`, `main` `d8e33e3` üzerinden) · Belge 2.7. |
+| Çalışma alanı | `C:\KODLAMA-KÜTÜPHANE\COREMEMORY` (`main`) · Belge 2.7. |
 | Tamamlanan | Kod grafı 1. paket: 1) Tree-sitter ile PHP sembol, çağıran, `include` ve SQL tablo çıkarımı; 2) `unsupported_language` uyarısı; 3) yalnızca yerelde `include_body` + `max_tokens`; 4) `.gitignore` desteği ve klasör eleme. Ayrıca artımlı indekslemede değişen dosyanın çağıranlarının kaybolması düzeltildi. |
 | Değişen dosyalar | Yeni: `src/corememory/php_extractor.py`, `file_discovery.py`, `local_body.py`, `tests/test_php_graph.py`. Değişen: `graph_indexer.py`, `store.py`, `scrubber.py`, `mcp_server.py`, `cli.py`, `pyproject.toml`, `README.md`, `COREMEMORY.md` |
 | Doğrulama | `python -m pytest` (65/65: eski 14, yeni 51), `python tools/kontrol.py` ve `git diff --check` geçti. Bağımsız kod incelemesinin 11 bulgusundan 10'u pakette, Hub bulgusu ayrı commit'te düzeltildi. Hub ve kota commit'leri bağımsız incelemeden geçmedi. 454 dosyalık gerçek bir PHP projesi 10,7 sn'de indekslendi. |
 | Engel | Gerçek ödeme sonrası webhook/otomatik aktivasyon henüz canlı ödeme ile doğrulanmadı; ödeme onayı sonrası `renew` komutu elle veya doğrulanmış kanaldan çalıştırılır. |
-| Açık iş | İlk gönüllü pilotta devre kadar geçen süreyi (`pilot-metrics`), tekrar kullanımı ve ödeme isteğini ölçmek; istenirse `C:\aksa` üzerinde `corememory attach C:\aksa` çalıştırmak. Kod grafı: Hub, tam iskelet anlık görüntüsünde projenin eski graf düğümlerini ve kenarlarını yenisiyle değiştirir; devir, karar, hata, görev ve güvenlik kayıtlarına dokunmaz. Bu yüzden adı değişen bir metoda bağlı eski güvenlik kuralı Hub'da yeni metoda taşınmaz. Son gönderen kazanır: eski bir kopyadan gönderim grafı geriye alır. Kiracı düğüm kotası, yeniden gönderilen projenin eski graf düğümlerini toplamdan düşer. `attach.py` talimatındaki `repo_path`/`symbol` parametre adları (`project_root`/`target` olmalı) ve `COREMEMORY_TOKEN` kontrolü (`COREMEMORY_HUB_TOKEN` olmalı) hatalı. |
-| Eşitleme | Yalnızca yerel dalda commit var. `main` ile birleştirilmedi, GitHub'a ve VPS'e gönderilmedi. |
-| İlk sonraki adım | Hüseyin ile dalı incele. Onay gelirse `main` ile birleştir, `python -m pip install -e ".[local,grammars,dev]"` çalıştır ve projeleri bir kez `brain_index` ile yeniden indeksle. |
+| Açık iş | İlk gönüllü pilotta devre kadar geçen süreyi (`pilot-metrics`), tekrar kullanımı ve ödeme isteğini ölçmek; istenirse `C:\aksa` üzerinde `corememory attach C:\aksa` çalıştırmak. Kod grafı: Hub, tam iskelet anlık görüntüsünde projenin eski graf düğümlerini ve kenarlarını yenisiyle değiştirir; devir, karar, hata, görev ve güvenlik kayıtlarına dokunmaz. Bu yüzden adı değişen bir metoda bağlı eski güvenlik kuralı Hub'da yeni metoda taşınmaz. Son gönderen kazanır: eski bir kopyadan gönderim grafı geriye alır. Kiracı düğüm kotası, yeniden gönderilen projenin eski graf düğümlerini toplamdan düşer. Eşitleme tek yönlüdür: bilgisayardan Hub'a gider, Hub'daki kayıt bilgisayara inmez. |
+| Eşitleme | `feat/php-graph-paket1`, `main` ile birleştirildi ve GitHub'a gönderildi. VPS'teki Hub'ın bu sürümü çalıştırdığı doğrulanmadı. |
+| İlk sonraki adım | VPS'teki Hub'ın güncel `main` ile çalıştığını doğrula, sonra projeleri `brain_sync` ile bir kez gönder. Ardından iki yönlü eşitlemeyi ayrı dalda tasarla. |
 
 ### Şifreli teslim (isteğe bağlı)
 

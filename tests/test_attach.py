@@ -22,7 +22,7 @@ class AttachProjectTests(unittest.TestCase):
 
     def test_attach_updates_existing_claude_md_idempotently(self) -> None:
         with tempfile.TemporaryDirectory() as tmpdir:
-            root = Path(tmpdir)
+            root = Path(tmpdir).resolve()
             repo = root / "sample-app"
             repo.mkdir()
             (repo / "app.py").write_text("def hello():\n    return 'world'\n", encoding="utf-8")
