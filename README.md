@@ -7,7 +7,9 @@
 
 Kodlama ajanları için ortak proje hafızası · Shared project memory for AI coding agents
 
-[**Ücretsiz dene · Try free**](#demo)　·　[**Yönetilen Hub · Managed Hub**](#pricing)　·　[**Teklif iste · Get a quote**](mailto:huseyin@huseyinpehlivan.com?subject=CoreMemory%20Hub&body=Plan%20(Starter%20%2F%20Professional%20%2F%20Business%20%2F%20Enterprise)%3A%20%0D%0AProje%20say%C4%B1s%C4%B1%20%2F%20Projects%3A%20%0D%0AEkip%20b%C3%BCy%C3%BCkl%C3%BC%C4%9F%C3%BC%20%2F%20Team%20size%3A%20%0D%0AKullan%C4%B1lan%20ara%C3%A7lar%20%2F%20Tools%3A%20%0D%0AHedef%20%2F%20Goal%3A%20%0D%0A)
+[**Canlı demo · Live demo**](https://ai.huseyinpehlivan.com/corememory/#demo)　·　[**60 sn · Watch video**](https://ai.huseyinpehlivan.com/corememory/#video)　·　[**Pilota katıl · Join the pilot**](https://ai.huseyinpehlivan.com/corememory/#pilot)
+
+[**Yerel deneme · Try locally**](#demo)　·　[**Yönetilen Hub · Managed Hub**](#pricing)　·　[**Teklif iste · Get a quote**](mailto:huseyin@huseyinpehlivan.com?subject=CoreMemory%20Hub&body=Plan%20(Starter%20%2F%20Professional%20%2F%20Business%20%2F%20Enterprise)%3A%20%0D%0AProje%20say%C4%B1s%C4%B1%20%2F%20Projects%3A%20%0D%0AEkip%20b%C3%BCy%C3%BCkl%C3%BC%C4%9F%C3%BC%20%2F%20Team%20size%3A%20%0D%0AKullan%C4%B1lan%20ara%C3%A7lar%20%2F%20Tools%3A%20%0D%0AHedef%20%2F%20Goal%3A%20%0D%0A)
 
 [![CoreMemory CI](https://github.com/Huseyinpehlivan/corememory/actions/workflows/ci.yml/badge.svg)](https://github.com/Huseyinpehlivan/corememory/actions/workflows/ci.yml) · [Python 3.11+](pyproject.toml) · [MIT](LICENSE) · [Pehlivan Core](https://pehlivancore.com)
 
