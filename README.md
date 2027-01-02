@@ -7,7 +7,7 @@
 
 [![CoreMemory CI](https://github.com/Huseyinpehlivan/corememory/actions/workflows/ci.yml/badge.svg)](https://github.com/Huseyinpehlivan/corememory/actions/workflows/ci.yml) · [Python 3.11+](pyproject.toml) · [MIT](LICENSE) · [Pehlivan Core](https://pehlivancore.com)
 
-[**Türkçe**](#tr)　·　[**English**](#en)　·　[Kurulum / Quickstart](#quickstart)　·　[Fiyatlar / Pricing](#pricing)
+[**Türkçe**](#tr)　·　[**English**](#en)　·　[Kurulum / Quickstart](#quickstart)　·　[Tasarruf / Savings](#savings)　·　[Fiyatlar / Pricing](#pricing)
 
 </div>
 
@@ -43,19 +43,43 @@ Start offline with local SQLite. Building the code graph requires no language mo
 
 [First exercise](docs/DENEME.md) · [Agent connections](docs/BAGLANTI.md) · [Data boundaries](docs/PLAN.md) · [Managed hosting](#pricing)
 
+<a id="savings"></a>
+
+## Kod yazarken ne kadar tasarruf edebilirsiniz? · How much could you save while coding?
+
+**TR** Bir hatayı düzeltmek için ödeme tutarını hesaplayan fonksiyonu aradığınızı düşünün. CoreMemory ile kodlama ajanınız ilgili fonksiyonu ve bağlantılarını bulabilir. Böylece her yeni oturumda aynı dosyaları modele tekrar göndermek için harcadığınız token miktarı azalabilir.
+
+**EN** Imagine tracking down a bug in the function that calculates a payment total. With CoreMemory, your coding agent can find that function and its connections. This can reduce the number of tokens spent sending the same files to the model in each new session.
+
+**TR** İki fonksiyon arama testinde hedefli sorgu başına ortalama 1.006,5 token kullandık. Örnek hesapta ayda 440 arama (22 gün × 20) ve milyon girdi tokenı başına 2 USD varsaydık. Son sütun, Professional ücretini düştükten sonra aylık bütçenizdeki farkı gösterir.
+
+**EN** Targeted retrieval averaged 1,006.5 tokens across two function lookup tests. The example assumes 440 lookups per month (22 days × 20) at USD 2 per million input tokens. The last column shows the monthly difference after the Professional fee.
+
+| Önceki yöntem / Previous workflow | Token/arama · Tokens/lookup | Aylık tasarruf / Monthly savings | Professional sonrası / After Professional |
+| --- | ---: | ---: | ---: |
+| Çok sayıda dosya / Multiple files | 24,001.5 | $20.24 | **+$10.24** |
+| Yarı yarıya / 50% each | 12,994.5 | $10.55 | **+$0.55** |
+| Tek dosya / Single file | 1,987.5 | $0.86 | **−$9.14** |
+
+**TR** Bunlar yerel testlerden üretilen tahminlerdir. Ücretli API çağrısı yapılmadı. Önbellek, model fiyatı ve kullanım şekli sonucu değiştirir. Sabit ücretli aboneliklerde faturanız aynı kalabilir. Ücretsiz yerel kurulumda da aynı token tasarrufu mümkündür.
+
+**EN** These estimates come from local tests with no paid API calls. Caching, model prices and usage affect results. Flat-rate bills may stay the same. Free self-hosting can deliver the same token savings.
+
 <a id="pricing"></a>
 
 ## Fiyatlar · Pricing
 
-| Plan | Kapsam | Included | Aylık / Monthly |
+| Plan | Kapsam | Included | Aylık / Monthly (USD) |
 | --- | --- | --- | ---: |
-| **Self-hosted** | Kendi cihazınızda veya sunucunuzda MIT lisanslı yazılım | MIT software on your own hardware or VPS | **Ücretsiz / Free** |
-| **Pehlivan Core Hub** | 1 alan, 5 proje, toplam 25.000 graf düğümü | 1 workspace, 5 projects, 25,000 graph nodes total | **₺499** |
-| **Özel / Custom** | Daha yüksek kota veya özel kurulum | Higher limits or tailored deployment | [Teklif / Quote](mailto:huseyin@huseyinpehlivan.com?subject=CoreMemory%20Custom) |
+| **Community (self-hosted)** | Kendi cihazınızda veya sunucunuzda MIT lisanslı yazılım | MIT software on your own hardware or VPS | **Ücretsiz / Free** |
+| **Starter** | 1 proje, 5.000 graf düğümü | 1 project, 5,000 graph nodes | **$5** |
+| **Professional** | 5 proje, toplam 25.000 graf düğümü | 5 projects, 25,000 graph nodes total | **$10** |
+| **Business** | 15 proje, toplam 100.000 graf düğümü | 15 projects, 100,000 graph nodes total | **$19** |
+| **Enterprise** | Daha yüksek kota veya özel kurulum | Higher limits or tailored deployment | [Teklif / Quote](mailto:huseyin@huseyinpehlivan.com?subject=CoreMemory%20Custom) |
 
-**TR** 499 TL/ay yönetilen alan başına öneri fiyatıdır. Pehlivan Core, ortak sunucuda her alan için ayrı bir SQLite veritabanı, günlük yedekleme ve ayrı okuma ve yazma erişimi sağlar. Düğüm, örneğin bir dosya veya işlevin graf üzerindeki kaydıdır. Kendi kurulumunuzda altyapı giderleri size aittir.
+**TR** Pehlivan Core Hub fiyatları yönetilen çalışma alanı başına aylık öneri fiyatlarıdır (USD). Pehlivan Core, ortak sunucuda her alan için ayrı bir SQLite veritabanı, günlük yedekleme ve ayrı okuma ve yazma erişimi sağlar. Düğüm, örneğin bir dosya veya işlevin graf üzerindeki kaydıdır. Kendi kurulumunuzda altyapı giderleri size aittir.
 
-**EN** TRY 499/month is the indicative price per managed workspace. Pehlivan Core provides a separate SQLite database on shared infrastructure, daily backups and distinct reader and writer access. A node represents an item such as a file or function in the code graph. Self-hosting costs depend on your infrastructure.
+**EN** Pehlivan Core Hub prices are indicative monthly rates in USD per managed workspace. Pehlivan Core provides a separate SQLite database on shared infrastructure, daily backups and distinct reader and writer access. A node represents an item such as a file or function in the code graph. Self-hosting costs depend on your infrastructure.
 
 > **[Teklif iste / Request a quote](mailto:huseyin@huseyinpehlivan.com?subject=CoreMemory%20Hub)** · [pehlivancore.com](https://pehlivancore.com)  
 > Proje sayınızı ve tahmini kapasitenizi yazın. Fiyat ve kapsam etkinleştirmeden önce teyit edilir.  
