@@ -40,8 +40,8 @@ def render_instruction_block(project_id: str, repo_path: Path) -> str:
             START_MARKER,
             "## CoreMemory Proje Hafızası / Project Memory",
             f"- **Project ID:** `{project_id}`",
-            f"- Oturum başında `corememory` MCP üzerinden `brain_brief(project_id=\"{project_id}\", branch=\"main\")` çağır; boşsa `brain_index(project_id=\"{project_id}\", repo_path=r\"{norm_path}\")` çalıştır.",
-            f"- Fonksiyon, sınıf veya endpoint düzenlemeden önce tüm dosyayı okumak yerine `brain_graph(project_id=\"{project_id}\", symbol=\"...\")` ile tam satır aralığını (`file:Lstart-Lend`), çağıranları ve varsa `SECURITY_GUARD` uyarılarını kontrol et.",
+            f"- Oturum başında `corememory` MCP üzerinden `brain_brief(project_id=\"{project_id}\", branch=\"main\")` çağır; boşsa `brain_index(project_id=\"{project_id}\", project_root=r\"{norm_path}\")` çalıştır.",
+            f"- Fonksiyon, sınıf veya endpoint düzenlemeden önce tüm dosyayı okumak yerine `brain_graph(project_id=\"{project_id}\", target=\"...\")` ile tam satır aralığını (`file:Lstart-Lend`), çağıranları ve varsa `SECURITY_GUARD` uyarılarını kontrol et.",
             f"- Önemli adımlardan sonra ve oturumu kapatmadan önce `brain_record` + `brain_sync` ile temizlenmiş devir özeti kaydet (asla `.env`, parola, API anahtarı veya token yazma).",
             END_MARKER,
         ]
@@ -119,12 +119,19 @@ def attach_project(
     if sync_hub:
         dotenv_vals = load_local_dotenv()
         has_url = bool(hub_url.strip() or dotenv_vals.get("COREMEMORY_HUB_URL"))
-        has_tok = bool(token.strip() or dotenv_vals.get("COREMEMORY_TOKEN"))
+        has_tok = bool(
+            token.strip()
+            or dotenv_vals.get("COREMEMORY_HUB_TOKEN")
+            or dotenv_vals.get("COREMEMORY_TOKEN")
+        )
         if not (has_url and has_tok):
             import os
 
             has_url = has_url or bool(os.environ.get("COREMEMORY_HUB_URL", "").strip())
-            has_tok = has_tok or bool(os.environ.get("COREMEMORY_TOKEN", "").strip())
+            has_tok = has_tok or bool(
+                os.environ.get("COREMEMORY_HUB_TOKEN", "").strip()
+                or os.environ.get("COREMEMORY_TOKEN", "").strip()
+            )
 
         if has_url and has_tok:
             try:
