@@ -93,7 +93,7 @@ sudo systemctl enable --now corememory-git-sync.timer
 
 Bu zamanlayıcı `tools/vps_git_sync.py` ile yalnızca çalışma ağacı temizken `git merge --ff-only origin/main` yapar; yerel değişiklik varsa güvenle atlar.
 
-2. **Hermes → CoreMemory Hub kaydı:** Hermes VPS'te kalıcı bir işlem yaptığında (timer kurulumu, skill güncellemesi, kiracı açma/yenileme/askıya alma), sır/token içermeyen kısa bir `handoff` olayını `https://memory.pehlivancore.com/api/v1/events` (`agent_id: "hermes"`) üzerine yazar; böylece Antigravity, Claude Code, Codex ve ChatGPT bir sonraki oturumda `brain_brief` içinde Hermes'in son işlemini doğrudan görür.
+2. **Hermes → CoreMemory Hub kaydı:** Hermes VPS'te kalıcı bir işlem yaptığında (timer kurulumu, skill güncellemesi, kiracı açma/yenileme/askıya alma), sır/token içermeyen kısa bir `handoff` olayını `https://memory.pehlivancore.com/api/v1/record/<project_id>` üzerine yazar (`agent_id` token kimliğinden, ör. `hermes-worker` olarak otomatik atanır); böylece Antigravity, Claude Code, Codex ve ChatGPT bir sonraki oturumda `brain_brief` / `GET /api/v1/brief/<project_id>?branch=main` içinde Hermes'in son işlemini doğrudan görür.
 
 ---
 
