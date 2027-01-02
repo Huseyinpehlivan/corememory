@@ -1,0 +1,11 @@
+[Unit]
+Description=CoreMemory safe fast-forward Git sync from origin/main
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=hermes
+Group=hermes
+WorkingDirectory=/home/hermes/agent-work/corememory
+ExecStart=/usr/bin/python3 /home/hermes/agent-work/corememory/tools/vps_git_sync.py --repo-dir /home/hermes/agent-work/corememory --remote origin --branch main

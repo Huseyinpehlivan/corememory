@@ -78,6 +78,23 @@ python3 tools/tenant_admin.py --data-dir data pilot-metrics
 - `expires_at`, `billing_status`, `status`: Ödeme ve süre takibi.
 - Destek süresi ve ödeme isteği notlarını kişisel veri veya ham konuşma eklemeden kısa özet olarak Hüseyin'e raporla.
 
+### 4. Üçlü Bellek Eşitlemesi (GitHub ↔ VPS Hub ↔ Tüm Ajanlar)
+
+Antigravity, Claude Code, Codex, ChatGPT ve Hermes arasında geçiş yapıldığında hiçbir bilginin eksik kalmaması için iki yönlü otomatik eşitleme uygulanır:
+
+1. **GitHub → VPS otomatik çekme (`corememory-git-sync.timer`, 5 dk):**
+
+```bash
+sudo cp deploy/systemd/corememory-git-sync.service /etc/systemd/system/
+sudo cp deploy/systemd/corememory-git-sync.timer /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now corememory-git-sync.timer
+```
+
+Bu zamanlayıcı `tools/vps_git_sync.py` ile yalnızca çalışma ağacı temizken `git merge --ff-only origin/main` yapar; yerel değişiklik varsa güvenle atlar.
+
+2. **Hermes → CoreMemory Hub kaydı:** Hermes VPS'te kalıcı bir işlem yaptığında (timer kurulumu, skill güncellemesi, kiracı açma/yenileme/askıya alma), sır/token içermeyen kısa bir `handoff` olayını `https://memory.pehlivancore.com/api/v1/events` (`agent_id: "hermes"`) üzerine yazar; böylece Antigravity, Claude Code, Codex ve ChatGPT bir sonraki oturumda `brain_brief` içinde Hermes'in son işlemini doğrudan görür.
+
 ---
 
 <a id="en"></a>

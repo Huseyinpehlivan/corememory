@@ -1,0 +1,11 @@
+[Unit]
+Description=Sync CoreMemory VPS repository from GitHub every 5 minutes
+
+[Timer]
+OnBootSec=1min
+OnUnitActiveSec=5min
+Persistent=true
+Unit=corememory-git-sync.service
+
+[Install]
+WantedBy=timers.target

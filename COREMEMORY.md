@@ -26,9 +26,9 @@ Antigravity, ChatGPT, Codex, Claude Code, Hermes ve projede görev alan diğer a
 |---|---|
 | Tarih ve ajan | 02.01.2027 · Antigravity |
 | Çalışma alanı | `C:\KODLAMA-KÜTÜPHANE\COREMEMORY` (`main`) · Belge 2.5. |
-| Tamamlanan | 1) `tools/tenant_admin.py` içine `--days`/`--expires-at`/`--billing-status`, `renew`, `check-expiry` (`--apply`/`--warn-hours`) ve `pilot-metrics` (`time_to_first_handoff_seconds`, `handoff_count`) eklendi; 2) Saatlik otomatik askıya alma için `deploy/systemd/corememory-tenant-expiry.service` ve `.timer` oluşturuldu; 3) `docs/HERMES_OPERASYON.md` ve `HERMES.md` ile Hermes'e kapsam/anahtar doğrulama, ödeme sonrası `renew`, cron askıya alma ve pilot metrik takibi öğretildi. |
-| Değişen dosyalar | `tools/tenant_admin.py`, `deploy/systemd/corememory-tenant-expiry.service`, `deploy/systemd/corememory-tenant-expiry.timer`, `docs/HERMES_OPERASYON.md`, `HERMES.md`, `tests/test_tenant_lifecycle.py`, `COREMEMORY.md` |
-| Doğrulama | `PYTHONPATH=src python -m pytest -q` (9/9), `python tools/kontrol.py` ve `git diff --check` geçti; VPS'te `corememory-tenant-expiry.timer` aktif (`21:00` ilk tetikleme `0`), izole `/tmp` provası, `healthz` 200 ve komşular (`aifeed`/`seo` 200) doğrulandı. |
+| Tamamlanan | 1) `tools/tenant_admin.py` içine `--days`/`--expires-at`/`--billing-status`, `renew`, `check-expiry` (`--apply`/`--warn-hours`) ve `pilot-metrics` eklendi; 2) Saatlik otomatik askıya alma için `corememory-tenant-expiry.service`/`.timer` kuruldu; 3) `AGENTS.md` tüm ajanlar için (`Antigravity`, `Claude Code`, `Codex`, `ChatGPT`, `Hermes`) üçlü bellek eşitleme kuralıyla (`COREMEMORY.md` + `CoreMemory Hub` + `origin/main`) güncellendi; 4) VPS'in GitHub'dan 5 dakikada bir güvenli `ff-only` çekmesi için `tools/vps_git_sync.py` ve `corememory-git-sync.service`/`.timer` eklendi. |
+| Değişen dosyalar | `AGENTS.md`, `tools/vps_git_sync.py`, `deploy/systemd/corememory-git-sync.service`, `deploy/systemd/corememory-git-sync.timer`, `tests/test_vps_git_sync.py`, `docs/HERMES_OPERASYON.md`, `COREMEMORY.md` |
+| Doğrulama | `PYTHONPATH=src python -m pytest -q` (10/10), `python tools/kontrol.py` ve `git diff --check` geçti. |
 | Engel | Gerçek ödeme sonrası webhook/otomatik aktivasyon henüz canlı ödeme ile doğrulanmadı; ödeme onayı sonrası `renew` komutu elle veya doğrulanmış kanaldan çalıştırılır. |
 | Açık iş | İlk gönüllü pilotta devre kadar geçen süreyi (`pilot-metrics`), tekrar kullanımı ve ödeme isteğini ölçmek. |
 | Eşitleme | Monster PC (`main`), GitHub (`origin/main`) ve VPS (`/home/hermes/agent-work/corememory`) `94cad26` üzerinde eşitlendi. |
@@ -239,6 +239,7 @@ Her görüşmede kararı, gerekçeyi ve tarihi ekle. Üstteki aşama ile sırada
 | 02.01.2027 | Codex | Belge 2.3 · Çevrimdışı devir demosu ve teklif akışı eklendi. | İlk pilotta kullanım ve destek süresini ölç. |
 | 02.01.2027 | Codex ve Hermes | Belge 2.4 · Ürün sayfası, video ve gönüllü pilot bağlantısı yayımlandı. | İlk gönüllü ile devir süresini ölç. |
 | 02.01.2027 | Antigravity + Hermes | Belge 2.5 · `tenant_admin.py` içine süre/yenileme/otomatik askıya alma (`check-expiry`, `renew`, `pilot-metrics`), saatlik `systemd` timer ve `docs/HERMES_OPERASYON.md` eklendi; Hermes VPS'te `94cad26` çekip `corememory-tenant-expiry.timer`'ı (`ExecMainStatus=0`) ve izole `/tmp` provasını doğruladı (`pytest` 9/9, `healthz` 200). | İlk pilot/müşteri talebinde alanı aç ve `pilot-metrics` ölç. |
+| 02.01.2027 | Antigravity | Belge 2.5+ · Tüm ajanlar (`AGENTS.md`) için `COREMEMORY.md` + CoreMemory Hub + Git üçlü eşitleme kuralı ve VPS 5 dk `corememory-git-sync.timer` (`tools/vps_git_sync.py`) eklendi (`pytest` 10/10). | VPS'te `git pull` + `corememory-git-sync.timer` başlat. |
 
 **Yeni sohbet için devam komutu**
 
