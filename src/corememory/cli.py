@@ -17,6 +17,7 @@ from .attach import attach_project
 from .graph_indexer import GraphIndexer
 from .hub_server import create_hub_server
 from .mcp_server import create_mcp_server, default_db_path
+from .local_body import DEFAULT_BODY_TOKENS, query_graph_local
 from .meta import attribution_line, metadata_dict
 from .store import BrainStore
 from .sync_client import HybridSyncClient
@@ -80,6 +81,8 @@ def build_parser() -> argparse.ArgumentParser:
     p_graph.add_argument("target")
     p_graph.add_argument("--mode", default="impact", choices=["impact", "neighbors", "full"])
     p_graph.add_argument("--depth", type=int, default=2)
+    p_graph.add_argument("--body", action="store_true", help="Add local source text (never synced)")
+    p_graph.add_argument("--max-tokens", type=int, default=DEFAULT_BODY_TOKENS)
 
     p_rec = sub.add_parser("record", help="Record an idempotent handoff, decision, error, or task")
     p_rec.add_argument("project_id")
@@ -266,7 +269,15 @@ def main(argv: list[str] | None = None) -> int:
             )
         elif args.command == "graph":
             _print_json(
-                store.query_graph(args.project_id, args.target, mode=args.mode, depth=args.depth)
+                query_graph_local(
+                    store,
+                    args.project_id,
+                    args.target,
+                    mode=args.mode,
+                    depth=args.depth,
+                    include_body=args.body,
+                    max_tokens=args.max_tokens,
+                )
             )
         elif args.command == "record":
             _print_json(

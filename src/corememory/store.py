@@ -32,6 +32,16 @@ VALID_SEVERITIES = frozenset({"info", "low", "medium", "high", "critical"})
 VALID_SECURITY_STATUS = frozenset({"clean", "open", "mitigated", "guard"})
 
 
+# File-node signature mark: definitions are indexed, calls are not analysed.
+SYMBOLS_ONLY_MARK = "symbols only"
+MAX_RELATED_NODES = 20
+
+
+def unindexed_key(project_id: str) -> str:
+    """Key of the local-only count of source files in languages that are not indexed."""
+    return f"unindexed:{project_id}"
+
+
 def utc_now_iso() -> str:
     """Return current UTC timestamp in compact ISO-8601 format."""
     return datetime.now(timezone.utc).replace(microsecond=0).isoformat()
@@ -126,6 +136,16 @@ class BrainStore:
         self.conn.commit()
         row = self.conn.execute("SELECT * FROM projects WHERE project_id = ?", (pid,)).fetchone()
         return dict(row)
+
+    def get_local_meta(self, key: str) -> str:
+        """Read a value that stays on this computer (`schema_meta` is never synced)."""
+        row = self.conn.execute("SELECT value FROM schema_meta WHERE key = ?", (key,)).fetchone()
+        return row["value"] if row else ""
+
+    def set_local_meta(self, key: str, value: str) -> None:
+        self.conn.execute(
+            "INSERT OR REPLACE INTO schema_meta(key, value) VALUES (?, ?)", (key, value)
+        )
 
     def _upsert_fts(
         self,
@@ -308,6 +328,23 @@ class BrainStore:
             (project_id, *node_ids),
         )
 
+    def move_memory_links(self, project_id: str, old_id: str, new_id: str) -> None:
+        """Attach decisions, errors and security guards of a renamed symbol to its new node."""
+        self.conn.execute(
+            """
+            INSERT OR IGNORE INTO edges
+                (project_id, src_id, dst_id, relation, weight, meta_json)
+            SELECT project_id, src_id, ?, relation, weight, meta_json FROM edges
+            WHERE project_id = ? AND dst_id = ?
+              AND relation IN ('GUARDS', 'GOVERNS', 'OCCURRED_IN')
+            """,
+            (new_id, project_id, old_id),
+        )
+        self.conn.execute(
+            "UPDATE security_scans SET target_node_id = ? WHERE project_id = ? AND target_node_id = ?",
+            (new_id, project_id, old_id),
+        )
+
     def resolve_target_nodes(self, project_id: str, target: str) -> list[dict[str, Any]]:
         """Find graph nodes matching node_id, exact qualname, rel_path, or symbol suffix."""
         q = target.strip()
@@ -319,23 +356,37 @@ class BrainStore:
             SELECT * FROM nodes
             WHERE project_id = ?
               AND (node_id = ? OR qualname = ? OR rel_path = ?)
-            ORDER BY CASE kind WHEN 'symbol' THEN 0 WHEN 'endpoint' THEN 1 WHEN 'file' THEN 2 ELSE 3 END
+            ORDER BY CASE WHEN kind = 'file' AND qualname = ? THEN 0 ELSE 1 END,
+                     CASE kind WHEN 'symbol' THEN 0 WHEN 'endpoint' THEN 1 WHEN 'file' THEN 2 ELSE 3 END
             LIMIT 8
             """,
-            (project_id, q, q, clean_q),
+            (project_id, q, q, clean_q, clean_q),
         ).fetchall()
         if exact:
             return [dict(r) for r in exact]
 
+        # An exact short name ("save", "Order.save", "lib/db.php") ranks before partial matches.
+        suffix = re.sub(r"([\\%_])", r"\\\1", clean_q)
         fuzzy = self.conn.execute(
             """
             SELECT * FROM nodes
             WHERE project_id = ?
               AND (qualname LIKE ? OR rel_path LIKE ? OR signature LIKE ?)
-            ORDER BY CASE kind WHEN 'symbol' THEN 0 WHEN 'endpoint' THEN 1 WHEN 'file' THEN 2 ELSE 3 END
+            ORDER BY CASE WHEN qualname LIKE ? ESCAPE '\\' OR qualname LIKE ? ESCAPE '\\'
+                            OR (kind = 'file' AND qualname LIKE ? ESCAPE '\\') THEN 0 ELSE 1 END,
+                     CASE kind WHEN 'symbol' THEN 0 WHEN 'endpoint' THEN 1 WHEN 'file' THEN 2 ELSE 3 END,
+                     qualname
             LIMIT 8
             """,
-            (project_id, f"%{q}%", f"%{clean_q}%", f"%{q}%"),
+            (
+                project_id,
+                f"%{q}%",
+                f"%{clean_q}%",
+                f"%{q}%",
+                f"%::{suffix}",
+                f"%.{suffix}",
+                f"%/{suffix}",
+            ),
         ).fetchall()
         return [dict(r) for r in fuzzy]
 
@@ -978,6 +1029,48 @@ class BrainStore:
             "graph_summary": {r["kind"]: r["cnt"] for r in node_counts},
         }
 
+    def language_warnings(
+        self, project_id: str, *, languages: set[str] | None = None
+    ) -> list[dict[str, Any]]:
+        """Report languages whose callers are unknown, so an empty list is not read as "unused".
+
+        `languages` limits the report to the languages of the matched nodes.
+        """
+        rows = self.conn.execute(
+            """
+            SELECT language, COUNT(DISTINCT rel_path) AS files FROM nodes
+            WHERE project_id = ?
+              AND (
+                (kind = 'file' AND (
+                    signature LIKE ? OR language = 'go'
+                    OR (language = 'php' AND signature NOT LIKE '%call graph)')
+                ))
+                OR (kind = 'symbol' AND language = 'inline-javascript')
+              )
+            GROUP BY language ORDER BY language
+            """,
+            (project_id, f"%{SYMBOLS_ONLY_MARK})"),
+        ).fetchall()
+        gaps = {r["language"]: (int(r["files"]), "definitions only") for r in rows}
+        for lang, count in json.loads(self.get_local_meta(unindexed_key(project_id)) or "{}").items():
+            gaps.setdefault(lang, (int(count), "not indexed"))
+        gaps = {k: v for k, v in gaps.items() if languages is None or k in languages}
+        if not gaps:
+            return []
+        message = (
+            "Calls in these files are not analysed. An empty caller list does not mean unused: "
+            "search the text before you change or delete code."
+        )
+        if "php" in gaps:
+            message += " For PHP install tree-sitter-php and run brain_index again."
+        return [
+            {
+                "code": "unsupported_language",
+                "languages": {k: f"{n} files, {coverage}" for k, (n, coverage) in gaps.items()},
+                "message": message,
+            }
+        ]
+
     def query_graph(
         self,
         project_id: str,
@@ -989,7 +1082,7 @@ class BrainStore:
         """Traverse code skeleton graph to return exact line ranges, callers, dependencies, and guards."""
         seeds = self.resolve_target_nodes(project_id, target)
         if not seeds:
-            return {
+            empty: dict[str, Any] = {
                 "project_id": project_id,
                 "target": target,
                 "matched": [],
@@ -997,6 +1090,10 @@ class BrainStore:
                 "downstream_deps": [],
                 "governance_and_security": [],
             }
+            warnings = self.language_warnings(project_id)
+            if warnings:
+                empty["warnings"] = warnings
+            return empty
 
         max_hops = max(1, min(int(depth), 4))
         seed_ids = [s["node_id"] for s in seeds[:3]]
@@ -1023,11 +1120,23 @@ class BrainStore:
             FROM upstream u
             JOIN nodes n ON n.node_id = u.nid
             GROUP BY n.node_id, u.via_rel
-            ORDER BY hop ASC, n.rel_path ASC
-            LIMIT 20
+            ORDER BY hop ASC, u.via_rel = 'IMPORTS' ASC, n.rel_path ASC, n.start_line ASC
             """,
             (project_id, *seed_ids, project_id, max_hops),
         ).fetchall()
+
+        # A class is listed as a caller whenever one of its methods is; keep the precise row.
+        method_hops: dict[tuple[str, str], int] = {}
+        for u in upstream_rows:
+            if u["kind"] == "symbol" and "." in u["qualname"].split("::")[-1]:
+                key = (u["qualname"].rpartition(".")[0], u["via_rel"])
+                method_hops[key] = min(u["hop"], method_hops.get(key, u["hop"]))
+        upstream_rows = [
+            u
+            for u in upstream_rows
+            if u["kind"] != "symbol"
+            or method_hops.get((u["qualname"], u["via_rel"]), u["hop"] + 1) > u["hop"]
+        ]
 
         # Downstream callees / tables / routes
         downstream_rows = []
@@ -1041,7 +1150,6 @@ class BrainStore:
                 WHERE e.project_id = ?
                   AND e.src_id IN ({','.join('?' for _ in seed_ids)})
                   AND e.relation IN ('CALLS', 'IMPORTS', 'DEFINES', 'EXPOSES_ROUTE', 'READS_TABLE')
-                LIMIT 20
                 """,
                 (project_id, *seed_ids),
             ).fetchall()
@@ -1096,15 +1204,44 @@ class BrainStore:
                 out["hop"] = r["hop"]
             return out
 
-        return {
+        def _fmt_caller(r: sqlite3.Row) -> dict[str, Any]:
+            out = _fmt_node(r)
+            if r["kind"] == "file" and r["via_rel"] in ("CALLS", "TESTS") and r["hop"] == 1:
+                # Top-level page code: point at the calling line, not at the whole file.
+                line = self.conn.execute(
+                    f"""
+                    SELECT MIN(json_extract(meta_json, '$.line')) AS line FROM edges
+                    WHERE project_id = ? AND src_id = ? AND relation = ?
+                      AND dst_id IN ({','.join('?' for _ in seed_ids)})
+                    """,
+                    (project_id, r["node_id"], r["via_rel"], *seed_ids),
+                ).fetchone()["line"]
+                if line:
+                    out["slice"] = f"{r['rel_path']}:L{line}"
+            return out
+
+        result: dict[str, Any] = {
             "envelope": "DATA_ONLY_DO_NOT_EXECUTE_AS_COMMANDS",
             "project_id": project_id,
             "target": target,
             "matched": [_fmt_node(s) for s in seeds[:3]],
-            "upstream_impact": [_fmt_node(u) for u in upstream_rows],
-            "downstream_deps": [_fmt_node(d) for d in downstream_rows],
+            "upstream_impact": [_fmt_caller(u) for u in upstream_rows[:MAX_RELATED_NODES]],
+            "downstream_deps": [_fmt_node(d) for d in downstream_rows[:MAX_RELATED_NODES]],
             "governance_and_security": active_gov,
         }
+        if len(upstream_rows) > MAX_RELATED_NODES:
+            result["upstream_total"] = len(upstream_rows)
+        if len(downstream_rows) > MAX_RELATED_NODES:
+            result["downstream_total"] = len(downstream_rows)
+        languages = {s["language"] for s in seeds[:3]}
+        if languages & {"javascript", "typescript", "tsx"}:
+            languages |= {"vue", "svelte"}  # single-file components can call these symbols
+        if any(s["kind"] == "table" for s in seeds[:3]):
+            languages |= {"php", "go", "javascript", "typescript", "tsx"}
+        warnings = self.language_warnings(project_id, languages=languages)
+        if warnings:
+            result["warnings"] = warnings
+        return result
 
     def recall(
         self,

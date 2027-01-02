@@ -18,6 +18,7 @@ from typing import Any
 # Fields that may exist locally on Monster PC but must NEVER enter VPS sync payloads.
 LOCAL_ONLY_KEYS: frozenset[str] = frozenset(
     {
+        "local_body",
         "local_exploit_detail",
         "raw_code",
         "raw_transcript",

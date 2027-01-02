@@ -160,6 +160,24 @@ python -m corememory graph demo BrainStore
 
 **EN** Use the [MCP configuration](docs/BAGLANTI.md) to connect an agent. Replace demo and src with your project ID and directory to index your own code.
 
+### Kod grafı · Code graph
+
+~~~bash
+python -m corememory graph demo query_graph --body --max-tokens 800
+~~~
+
+**TR**
+- PHP dosyaları Tree-sitter ile okunur: fonksiyon, sınıf, metot, çağıranlar, `include` bağları ve SQL tabloları. Sayfa kodundaki çağrılar dosyanın kendisine yazılır ve çağrı satırı gösterilir.
+- `warnings` içinde `unsupported_language` varsa o dildeki çağrılar çözümlenmemiştir. Boş çağıran listesi "kullanılmıyor" anlamına gelmez.
+- `--body` (MCP: `include_body=true`) kaynak metni yalnızca bu bilgisayardaki diskten okur. Metin veritabanına yazılmaz ve Hub'a gönderilmez. Bilinen parola ve anahtar biçimleri gizlenir, ancak gizleme her biçimi yakalayamaz.
+- `.gitignore` kuralları uygulanır; yok sayılan klasörlere girilmez. Ek eleme için `index --ignore` kullanın.
+
+**EN**
+- PHP files are parsed with Tree-sitter: functions, classes, methods, callers, `include` links and SQL tables. Calls in page code belong to the file and show the calling line.
+- An `unsupported_language` entry in `warnings` means calls in that language are not analysed. An empty caller list does not mean unused.
+- `--body` (MCP: `include_body=true`) reads source text from this computer only. It is never stored in the database or sent to the Hub. Known password and key forms are redacted, but redaction cannot catch every form.
+- `.gitignore` rules apply and ignored directories are not entered. Use `index --ignore` to exclude more.
+
 ## Mimari · Architecture
 
 ~~~mermaid

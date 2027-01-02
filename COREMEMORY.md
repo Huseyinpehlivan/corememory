@@ -6,7 +6,7 @@
 
 ## Türkçe
 
-**2 Ocak 2027 · Belge 2.5 · Hüseyin Pehlivan · Pehlivan Core**
+**2 Ocak 2027 · Belge 2.7 · Hüseyin Pehlivan · Pehlivan Core**
 
 | Başlık | Güncel durum |
 |---|---|
@@ -24,15 +24,15 @@ Antigravity, ChatGPT, Codex, Claude Code, Hermes ve projede görev alan diğer a
 
 | Alan | Son kayıt |
 |---|---|
-| Tarih ve ajan | 02.01.2027 · Antigravity |
-| Çalışma alanı | `C:\KODLAMA-KÜTÜPHANE\COREMEMORY` (`main`) · Belge 2.6. |
-| Tamamlanan | 1) Var olan projeleri tek komutta bağlamak için `src/corememory/attach.py` ve `corememory attach [path]` alt komutu eklendi (`index_project` + `CLAUDE.md`/`AGENTS.md`/`.cursorrules` idempotent işaretçi ekleme + opsiyonel Hub `sync-push`); 2) `docs/BAGLANTI.md` ve `tests/test_attach.py` eklendi. |
-| Değişen dosyalar | `src/corememory/attach.py`, `src/corememory/cli.py`, `docs/BAGLANTI.md`, `tests/test_attach.py`, `COREMEMORY.md` |
-| Doğrulama | `PYTHONPATH=src python -m pytest -q` (14/14), `python tools/kontrol.py` ve `git diff --check` geçti. |
+| Tarih ve ajan | 02.01.2027 · Claude Code |
+| Çalışma alanı | `C:\KODLAMA-KÜTÜPHANE\COREMEMORY-php` (`feat/php-graph-paket1`, `main` `d8e33e3` üzerinden) · Belge 2.7. |
+| Tamamlanan | Kod grafı 1. paket: 1) Tree-sitter ile PHP sembol, çağıran, `include` ve SQL tablo çıkarımı; 2) `unsupported_language` uyarısı; 3) yalnızca yerelde `include_body` + `max_tokens`; 4) `.gitignore` desteği ve klasör eleme. Ayrıca artımlı indekslemede değişen dosyanın çağıranlarının kaybolması düzeltildi. |
+| Değişen dosyalar | Yeni: `src/corememory/php_extractor.py`, `file_discovery.py`, `local_body.py`, `tests/test_php_graph.py`. Değişen: `graph_indexer.py`, `store.py`, `scrubber.py`, `mcp_server.py`, `cli.py`, `pyproject.toml`, `README.md`, `COREMEMORY.md` |
+| Doğrulama | `python -m pytest` (56/56: eski 14, yeni 42), `python tools/kontrol.py` ve `git diff --check` geçti. Bağımsız kod incelemesinin 11 bulgusundan 10'u düzeltildi; Hub bulgusu açık. 454 dosyalık gerçek bir PHP projesi 10,7 sn'de indekslendi. |
 | Engel | Gerçek ödeme sonrası webhook/otomatik aktivasyon henüz canlı ödeme ile doğrulanmadı; ödeme onayı sonrası `renew` komutu elle veya doğrulanmış kanaldan çalıştırılır. |
-| Açık iş | İlk gönüllü pilotta devre kadar geçen süreyi (`pilot-metrics`), tekrar kullanımı ve ödeme isteğini ölçmek; istenirse `C:\aksa` üzerinde `corememory attach C:\aksa` çalıştırmak. |
-| Eşitleme | Monster PC (`main`) üzerinde hazır (commit + push bekleniyor). |
-| İlk sonraki adım | Kullanıcı onaylarsa `corememory attach C:\aksa` çalıştırıp değişikliği `origin/main` ile eşitle; ardından ilk pilot/müşteri talebinde [docs/HERMES_OPERASYON.md](docs/HERMES_OPERASYON.md) akışıyla devam et. |
+| Açık iş | İlk gönüllü pilotta devre kadar geçen süreyi (`pilot-metrics`), tekrar kullanımı ve ödeme isteğini ölçmek; istenirse `C:\aksa` üzerinde `corememory attach C:\aksa` çalıştırmak. Kod grafı: Hub anlık görüntüde eski düğümleri silmiyor, bu yüzden yükseltme sonrası eski PHP metot kayıtları Hub'da kalır. `attach.py` talimatındaki `repo_path`/`symbol` parametre adları (`project_root`/`target` olmalı) ve `COREMEMORY_TOKEN` kontrolü (`COREMEMORY_HUB_TOKEN` olmalı) hatalı. |
+| Eşitleme | Yalnızca yerel dalda commit var. `main` ile birleştirilmedi, GitHub'a ve VPS'e gönderilmedi. |
+| İlk sonraki adım | Hüseyin ile dalı incele. Onay gelirse `main` ile birleştir, `python -m pip install -e ".[local,grammars,dev]"` çalıştır ve projeleri bir kez `brain_index` ile yeniden indeksle. |
 
 ### Şifreli teslim (isteğe bağlı)
 
@@ -241,6 +241,7 @@ Her görüşmede kararı, gerekçeyi ve tarihi ekle. Üstteki aşama ile sırada
 | 02.01.2027 | Antigravity + Hermes | Belge 2.5 · `tenant_admin.py` içine süre/yenileme/otomatik askıya alma (`check-expiry`, `renew`, `pilot-metrics`), saatlik `systemd` timer ve `docs/HERMES_OPERASYON.md` eklendi; Hermes VPS'te `94cad26` çekip `corememory-tenant-expiry.timer`'ı (`ExecMainStatus=0`) ve izole `/tmp` provasını doğruladı (`pytest` 9/9, `healthz` 200). | İlk pilot/müşteri talebinde alanı aç ve `pilot-metrics` ölç. |
 | 02.01.2027 | Antigravity | Belge 2.5+ · Tüm ajanlar (`AGENTS.md`) için `COREMEMORY.md` + CoreMemory Hub + Git üçlü eşitleme kuralı ve VPS 5 dk `corememory-git-sync.timer` (`tools/vps_git_sync.py`) eklendi (`pytest` 10/10). | VPS'te `git pull` + `corememory-git-sync.timer` başlat. |
 | 02.01.2027 | Antigravity | Belge 2.6 · Var olan projeleri tek komutta bağlamak için `corememory attach [path]` (`src/corememory/attach.py`) eklendi (`pytest` 14/14, `kontrol.py` geçti). | `corememory attach` ile var olan projeyi (`C:\aksa` vb.) bağla ve `origin/main`'e push et. |
+| 02.01.2027 | Claude Code | Belge 2.7 · `feat/php-graph-paket1` dalında kod grafı 1. paket yazıldı (PHP, dil uyarısı, yerel gövde, `.gitignore`). Birleştirme ve gönderim yapılmadı. | Dalı birlikte incele ve birleştirme kararını ver. |
 
 **Yeni sohbet için devam komutu**
 

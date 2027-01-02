@@ -17,6 +17,7 @@ from pathlib import Path
 from typing import Any
 
 from .graph_indexer import GraphIndexer
+from .local_body import DEFAULT_BODY_TOKENS, query_graph_local
 from .meta import APP_NAME, PRIMARY_URL, VERSION, attribution_line
 from .store import BrainStore
 from .sync_client import HybridSyncClient
@@ -84,11 +85,21 @@ def create_mcp_server(db_path: str | Path | None = None) -> Any:
         target: str,
         mode: str = "impact",
         depth: int = 2,
+        include_body: bool = False,
+        max_tokens: int = DEFAULT_BODY_TOKENS,
     ) -> str:
-        """Query zero-token structural code graph for exact file:Lstart-Lend slices, blast radius callers, and attached decisions/security guards."""
+        """Query zero-token structural code graph for exact file:Lstart-Lend slices, blast radius callers, and attached decisions/security guards. include_body=true adds the scrubbed source text of the match, read from this computer only and capped by max_tokens. A warnings entry "unsupported_language" means the caller list is incomplete."""
         with BrainStore(resolved_db) as store:
             return _compact_json(
-                store.query_graph(project_id, target, mode=mode, depth=depth)
+                query_graph_local(
+                    store,
+                    project_id,
+                    target,
+                    mode=mode,
+                    depth=depth,
+                    include_body=include_body,
+                    max_tokens=max_tokens,
+                )
             )
 
     @mcp.tool()
