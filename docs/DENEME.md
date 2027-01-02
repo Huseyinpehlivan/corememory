@@ -1,24 +1,30 @@
-# Çevrimdışı devir denemesi
+# Çevrimdışı devir denemesi · Offline handoff exercise
 
-Bu senaryo yapay veridir. Gerçek proje ilerlemesi olarak kaydetme.
+[CoreMemory](../README.md) · [Bağlantı / Connections](BAGLANTI.md) · [Veri sınırları / Data boundaries](PLAN.md) · [Deneme / Exercise](DENEME.md)
 
-| Alan | Örnek |
-|---|---|
-| Proje ve dal | demo-a / feature-search |
-| Kaynak sürümü | demo-001 |
-| Olay | ev-001 |
-| Görev | Aramada boş sorguyu ele al |
-| Son durum | Normal sorgu geçti. Boş sorgu denenmedi. |
-| Sonraki işlem | Boş sorgu için test yaz |
+**TR** Geçici bir veritabanı kullanın. Örneği gerçek proje geçmişine eklemeyin.
 
-İlk ajan örnek kaydı hazırlar. İkinci ajan yeni oturumda yalnızca bu kayıttan sonraki işlemi belirler. Aynı denemeyi demo-b projesi ve demo-002 sürümüyle tekrarla.
+**EN** Use a disposable database. Keep this example out of your project's history.
 
-| Kontrol | Beklenen sonuç |
-|---|---|
-| Aynı proje, aynı sürüm | Boş sorgu testinin eksik olduğu anlaşılır |
-| Farklı proje | demo-a kaydı sonuçlara karışmaz |
-| Farklı sürüm | Eski sonuç güncel sayılmaz |
-| Aynı olayı iki kez kaydetme | Tek kayıt kalır |
-| Ağ ve Hermes kapalı | Yerel devir okunabilir |
+| Alan / Field | Örnek / Example |
+| --- | --- |
+| Proje ve dal / Project and branch | `demo-a` · `feature-search` |
+| Sürüm / Revision | demo-001 |
+| Olay / Event | ev-001 |
+| Görev / Task | Boş aramayı ele al / Handle an empty search |
+| Durum / Status | Normal arama geçti. Boş arama denenmedi. / Regular search passed. Empty search is untested. |
+| Sonraki adım / Next step | Boş arama için test yaz / Write an empty-search test |
 
-İlk satır elle denenebilir. Kalan kontrolleri prototip hazır olunca çalıştır. Her sonuç için ana belgeye komutu, gözlemi ve varsa engeli yaz.
+## Uygulama · Walkthrough
+
+**TR** İlk ajan yukarıdaki devri kaydeder. İkinci ajan yeni bir oturumda yalnızca bu kaydı okuyup sıradaki işi söyler. Aynı akışı demo-b ve demo-002 ile tekrarlayın.
+
+**EN** The first agent records the handoff above. In a fresh session the second agent reads only that record and identifies the next task. Repeat with demo-b and demo-002.
+
+| Kontrol / Check | Beklenen sonuç | Expected result |
+| --- | --- | --- |
+| Aynı sürüm / Same revision | Eksik test bulunur. | The agent identifies the missing test. |
+| Başka proje / Different project | İlk projenin kaydı görünmez. | The first project's record stays separate. |
+| Yeni sürüm / New revision | Eski sonuç güncel sayılmaz. | Prior results are marked stale. |
+| Aynı olay / Duplicate event | Tek kayıt kalır. | Only one record remains. |
+| Çevrimdışı / Offline | Devir yerelden okunur. | The handoff remains available locally. |
