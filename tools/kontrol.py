@@ -25,6 +25,7 @@ files = [
     "docs/BAGLANTI.md",
     "tools/brain_web.py",
     "tools/brain_password.sh",
+    "tools/backup_restore.py",
     "src/corememory/__init__.py",
     "src/corememory/store.py",
     "src/corememory/graph_indexer.py",
@@ -34,6 +35,8 @@ files = [
     "deploy/systemd/corememory.service",
     "deploy/systemd/corememory-brain-web.service",
     "deploy/systemd/corememory-brain-web.timer",
+    "deploy/systemd/corememory-backup.service",
+    "deploy/systemd/corememory-backup.timer",
     "deploy/nginx/memory.pehlivancore.com.conf",
     "deploy/docker-compose.yml",
 ]

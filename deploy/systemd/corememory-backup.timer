@@ -1,0 +1,10 @@
+[Unit]
+Description=Run CoreMemory online SQLite backup and restore check daily
+
+[Timer]
+OnCalendar=*-*-* 04:20:00
+Persistent=true
+Unit=corememory-backup.service
+
+[Install]
+WantedBy=timers.target

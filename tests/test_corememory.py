@@ -476,6 +476,30 @@ def test_hybrid_vps_hub_sync_rbac_and_github_webhook(tmp_path: Path) -> None:
             },
         )
         assert rec_direct["status"] == "recorded"
+
+        # 6. Online hot backup & isolated temp Hub + Brain Web restore drill
+        import subprocess
+        import sys
+
+        repo_root = Path(__file__).resolve().parents[1]
+        drill_proc = subprocess.run(
+            [
+                sys.executable,
+                str(repo_root / "tools" / "backup_restore.py"),
+                "drill",
+                "--db",
+                str(vps_db),
+                "--backup-dir",
+                str(tmp_path / "backups"),
+            ],
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        drill_json = json.loads(drill_proc.stdout)
+        assert drill_json["status"] == "drill_passed"
+        assert drill_json["restore_verification"]["integrity_check"] == "ok"
+        assert "pay-core" in drill_json["restore_verification"]["projects_verified"]
     finally:
         hub.shutdown()
         hub.server_close()

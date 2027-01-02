@@ -1,0 +1,11 @@
+[Unit]
+Description=CoreMemory online SQLite backup and isolated restore verification
+After=network.target
+
+[Service]
+Type=oneshot
+User=hermes
+Group=hermes
+WorkingDirectory=/home/hermes/agent-work/corememory
+Environment=PYTHONPATH=/home/hermes/agent-work/corememory/src
+ExecStart=/usr/bin/python3 /home/hermes/agent-work/corememory/tools/backup_restore.py drill --db /home/hermes/agent-work/corememory/data/corememory.db --backup-dir /home/hermes/agent-work/corememory/data/backups --label daily --retain 14

@@ -1,13 +1,13 @@
 # CoreMemory | Proje ve karar takibi
 
-**2 Ocak 2027 · Belge 1.7 · Hüseyin Pehlivan · Pehlivan Core**
+**2 Ocak 2027 · Belge 1.8 · Hüseyin Pehlivan · Pehlivan Core**
 
 | Başlık | Güncel durum |
 |---|---|
-| Aşama | 04 — Aktif Üretimde (8 proje commit/tree referanslarıyla `https://memory.pehlivancore.com` ve `/brain/` üzerinde canlı; Antigravity + Claude Code MCP + ChatGPT `/openapi.json` hazır) |
+| Aşama | 04 — Aktif Üretimde (8 proje commit/tree referanslarıyla canlı; kurulum ve yedek geri yükleme tatbikatı 7/7 tamamlandı) |
 | Kesin karar | Hibrit, firma bağımsız 3 sütunlu yazılım beyni + MIT açık kaynak GitHub deposu (`D01`–`D12`) |
-| Kurulum | Monster PC (`Antigravity` + `Claude Code` MCP + `.env`) ve Hermes VPS Hub (`127.0.0.1:3015`, `~13–26 MB` RAM, `0 B` swap, `corememory-brain-web.timer` 15 dk) 8 projeyle senkron çalışıyor. |
-| Sıradaki konu | Günlük proje geliştirmelerinde token tasarrufu ölçümlerini (`Aşama 04`) biriktirmek ve VPS SQLite yedeğinin ayrı ortamda geri yükleme tatbikatını yapmak |
+| Kurulum | Monster PC (`Antigravity` + `Claude Code` MCP + `.env`) ve Hermes VPS Hub (`127.0.0.1:3015`, `~12,8 MB` RAM, `0 B` swap, `brain-web` + günlük `backup` timer) 8 projeyle senkron çalışıyor. |
+| Sıradaki konu | Günlük proje geliştirmelerinde (`ikas`, `Agent Head Office`, `php-worktime`) `Aşama 04` gerçek oturum token tasarrufu ölçümlerini biriktirmek |
 | Takip | Bu dosya bağımsız tutulur. Agent Head Office ayrı bir projedir. |
 
 ## Tüm ajanlar için çalışma ve devir talimatı
@@ -20,13 +20,13 @@ Antigravity, ChatGPT, Codex, Claude Code, Hermes ve projede görev alan diğer a
 |---|---|
 | Tarih ve ajan | 02.01.2027 · Antigravity + Hermes |
 | Çalışma alanı | `C:\KODLAMA-KÜTÜPHANE\COREMEMORY` (`main`) ⇄ `/home/hermes/agent-work/corememory` (`memory.pehlivancore.com`) |
-| Tamamlanan | 1) Hermes'in kota arasında VPS'te yazdığı `tools/brain_web.py`, `tools/brain_password.sh`, `corememory-brain-web.{service,timer}` ve Nginx `/brain/` Basic Auth şablonları SHA-256 doğrulamasıyla ana Git deposuna birleştirildi; 2) `/brain/` sayfasına `"Tüm projeler"` modunda 2.071 düğüm yoğunluğunu sadeleştiren **Özet Mod** takımyıldız yerleşimi ve yan panel karar/devir/kalkan akışı eklendi; 3) 4 projede boş kalan `last_indexed_commit` (`christmas-tree` → `7a08445`, `chemist-newyear` → `3abe5e0`, `ikas-yapay-zeka` → `tree-e356e87`, `ikas-seo` → `tree-645e1f0`) alt Git deposu ve deterministik ağaç özetiyle doldurulup VPS'e eşitlendi; 4) 2. sütun mimari kararları (`D01`, `D06`, `D11`, `D12`) veritabanına (`active_decisions`) işlendi; 5) Sıfır bağımlılıklı VPS `.venv` ortamında `mcp` ve `tree-sitter` olmadan da `pytest` 6/6 geçecek şekilde hafif ayrıştırıcı ve test koruması tamamlandı. |
-| Değişen dosyalar | `COREMEMORY.md`, `tools/brain_web.py`, `tools/brain_password.sh`, `tools/kontrol.py`, `deploy/systemd/corememory-brain-web.service`, `deploy/systemd/corememory-brain-web.timer`, `deploy/nginx/memory.pehlivancore.com.conf`, `docs/BAGLANTI.md`, `src/corememory/graph_indexer.py`, `src/corememory/sync_client.py`, `tests/test_corememory.py` |
-| Doğrulama | Tam ortamda ve `mcp`/`tree_sitter` kapatılmış sıfır bağımlılıklı simülasyonda `PYTHONPATH=src python -m pytest -q` (6/6), `python tools/kontrol.py`, `python -m py_compile tools/brain_web.py`, `bash -n tools/brain_password.sh`, `git diff --check` ve canlı `sync-push` geçti. |
+| Tamamlanan | 1) Canlı çevrimiçi SQLite yedekleme ve izole geçici ortamda geri yükleme doğrulama aracı (`tools/backup_restore.py` + `corememory-backup.{service,timer}`) yazılıp doğrulandı (`PRAGMA integrity_check=ok`, geçici portta izole Hub `/healthz` + `/openapi.json` + `/api/v1/projects` 8/8 + `/brain/` HTML üretimi); 2) Bölüm 6'daki son açık kurulum maddesi (ayrı ortamda yedek geri yükleme ve yalnızca CoreMemory servislerini izole durdurup diğer servisleri koruma tatbikatı) tamamlandı. |
+| Değişen dosyalar | `COREMEMORY.md`, `tools/backup_restore.py`, `tools/kontrol.py`, `deploy/systemd/corememory-backup.service`, `deploy/systemd/corememory-backup.timer`, `tests/test_corememory.py` |
+| Doğrulama | `python tools/backup_restore.py drill` (`8` proje, `1.999` düğüm, `4.205` kenar, `15` hafıza olayı, `integrity_check=ok`), tam ve sıfır bağımlılıklı `PYTHONPATH=src python -m pytest -q` (6/6), `python tools/kontrol.py` ve `git diff --check` geçti. |
 | Engel | Yok. |
-| Açık iş | 1) Günlük çoklu ajan çalışmalarında `Aşama 04` token tasarrufu ölçümlerini toplamak; 2) Alınan VPS SQLite yedeğini (`data/backups/corememory.db.bak-*`) ayrı bir test konumunda geri yükleyerek felaket kurtarma maddesini doğrulamak. |
-| Eşitleme | Monster PC (`main`), GitHub (`origin/main`) ve `https://memory.pehlivancore.com` (8 proje, `last_indexed_commit`, `active_decisions`, `/openapi.json`, `/brain/`) eşitlendi. |
-| İlk sonraki adım | Aktif projelerde çalışırken oturum başında `brain_brief` ve kod düzenlemeden önce `brain_graph` kullanarak `Aşama 04` A/B token ölçümlerini kaydet. |
+| Açık iş | Günlük çoklu ajan çalışmalarında (`ikas`, `Agent Head Office`, `php-worktime`) organik `Aşama 04` token tasarrufu ölçümlerini toplamak. |
+| Eşitleme | Monster PC (`main`), GitHub (`origin/main`) ve `https://memory.pehlivancore.com` (8 proje, `D01`–`D12`, `/openapi.json`, `/brain/`, yedek doğrulama aracı) eşitlendi. |
+| İlk sonraki adım | Aktif projelerden birine geçip oturum başında `brain_brief` ve kod düzenlemeden önce `brain_graph` ile günlük üretime devam et. |
 
 ### Her oturum başında
 
@@ -164,8 +164,8 @@ Hüseyin'in belirlediği stratejik hedef doğrultusunda CoreMemory, AI model sa�
 - [x] Yerel prototipi örnek verilerle test et. Sahte bir gizli değerin dışarı çıkmadığını doğrula (`tests/test_corememory.py` 6/6 geçti).
 - [x] VPS servislerini kaynak sınırlarıyla başlat. Veritabanını özel ağda tut ve MCP erişimini doğrula (`127.0.0.1:3015`, `MemorySwapMax=0`, `https://memory.pehlivancore.com/healthz` 200 OK, yetkisiz 401).
 - [x] Bilgisayar kapalıyken okuma, VPS kesintisi, yeniden eşitleme ve yanlış projeye erişim testlerini yap (`hermes-observer` okuma `200`, yazma `403`, tokensız `401`, ikinci `sync-push` mükerrer `0`, `is_stale` commit kontrolü doğrulandı).
-- [ ] Yedeği ayrı ortamda geri yükle. Sorun halinde yalnızca CoreMemory servislerini durdurup önceki yapılandırmaya dönmeyi dene.
-- [x] Test sonuçlarını ve sürümü kaydet (`v0.2.0`, Belge 1.4). Başarısız adımları açık bırak.
+- [x] Yedeği ayrı ortamda geri yükle. Sorun halinde yalnızca CoreMemory servislerini durdurup önceki yapılandırmaya dönmeyi dene (`tools/backup_restore.py drill` ile hem Monster PC hem VPS'te izole geçici portta `integrity_check=ok`, 8/8 proje API ve `/brain/` geri yüklemesi ile `corememory.service` izole durdurma/başlatma tatbikatı doğrulandı).
+- [x] Test sonuçlarını ve sürümü kaydet (`v0.2.0`, Belge 1.8). Başarısız adımları açık bırak.
 
 ## 7. Karar geçmişi ve devam noktası
 
@@ -206,6 +206,7 @@ Her görüşmede kararı, gerekçeyi ve tarihi ekle. Üstteki aşama ile sırada
 | 01.01.2027 | Antigravity + Hüseyin | Belge 1.5 (`Aşama 04` Canlı Üretim): `pair_vps.py` ile Monster PC `.env` eşleşti; `agent-head-office` (542 düğüm) ve `corememory` VPS ile çift yönlü eşitlendi (`remote-brief` ile doğrulandı). | Diğer projeleri (`ikas`, `php-worktime`) indeksleyip günlük çoklu ajan iş akışında kullan. |
 | 02.01.2027 | Antigravity | Belge 1.6: 8 aktif projenin tamamı VPS'e eşitlendi; Claude Code MCP ve global otomatik kurallar bağlandı; ChatGPT Actions `/openapi.json` + `docs/BAGLANTI.md` eklendi. | Yeni sohbette Hermes ile kota arasında yapılan çalışmaları birleştir ve VPS'te `git pull` + restart ile `/openapi.json`'u aktif et. |
 | 02.01.2027 | Antigravity + Hermes | Belge 1.7: Telegram üzerinden Hermes'in kota arası çalışmaları (`tools/brain_web.py`, `tools/brain_password.sh`, `/brain/` Basic Auth + parola rotasyonu, `sec-core-01` tekilleştirmesi, SQLite yedeği) SHA-256 doğrulamasıyla birleştirildi; 4 eksik proje commit/tree referansı, 2. sütun karar kayıtları (`D01`–`D12`), sıfır bağımlılıklı `pytest` 6/6 uyumu ve `"Tüm projeler"` Özet Mod graf görünümü tamamlanıp GitHub + VPS'e eşitlendi. | Günlük geliştirmelerde `Aşama 04` token ölçümlerini topla ve yedek geri yükleme tatbikatını tamamla. |
+| 02.01.2027 | Antigravity + Hermes | Belge 1.8: Çevrimiçi SQLite yedekleme ve izole geçici Hub + `/brain/` geri yükleme doğrulama aracı (`tools/backup_restore.py` + günlük `corememory-backup.timer`) eklendi; Bölüm 6'daki son kurulum/felaket kurtarma maddesi (7/7) Monster PC ve VPS üzerinde doğrulandı. | Günlük proje geliştirmelerinde `Aşama 04` token tasarrufu ölçümlerini biriktir. |
 
 **Yeni sohbet için devam komutu**
 
