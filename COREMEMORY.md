@@ -12,8 +12,8 @@
 |---|---|
 | Aşama | [Ürün sayfası ve gönüllü pilot başvurusu](https://ai.huseyinpehlivan.com/corememory/#pilot) yayında. Hermes operasyon rehberi ve saatlik otomatik askıya alma cron/timer hazır. |
 | Kesin karar | MIT ile ücretsiz yerel kurulum veya ortak sunucuda çalışma alanına özel ayrı veritabanı. [Güncel fiyatlar](README.md#pricing) |
-| Kurulum | VPS üzerinde `d589c41` teslim araçları kurulu; saatlik `corememory-tenant-expiry.timer` ile süre dolumunda otomatik `403` askıya alma ve `pilot-metrics` takibi eklendi. |
-| Sıradaki konu | VPS üzerinde `git pull` + `corememory-tenant-expiry.timer` etkinleştirme ve ilk gönüllü pilot/ödeme talebini karşılama |
+| Kurulum | VPS üzerinde `94cad26` kuruldu; saatlik `corememory-tenant-expiry.timer` aktif (`21:00:00` ilk çalışma `ExecMainStatus=0`), `pytest` 9/9, `memory.pehlivancore.com/healthz` 200 OK. |
+| Sıradaki konu | İlk gönüllü pilot / müşteri talebinde kapsam ve açık anahtar doğrulamasını yapıp izole alanı açmak |
 | Takip | Bu dosya bağımsız tutulur. Agent Head Office ayrı bir projedir. |
 
 ## Tüm ajanlar için çalışma ve devir talimatı
@@ -28,11 +28,11 @@ Antigravity, ChatGPT, Codex, Claude Code, Hermes ve projede görev alan diğer a
 | Çalışma alanı | `C:\KODLAMA-KÜTÜPHANE\COREMEMORY` (`main`) · Belge 2.5. |
 | Tamamlanan | 1) `tools/tenant_admin.py` içine `--days`/`--expires-at`/`--billing-status`, `renew`, `check-expiry` (`--apply`/`--warn-hours`) ve `pilot-metrics` (`time_to_first_handoff_seconds`, `handoff_count`) eklendi; 2) Saatlik otomatik askıya alma için `deploy/systemd/corememory-tenant-expiry.service` ve `.timer` oluşturuldu; 3) `docs/HERMES_OPERASYON.md` ve `HERMES.md` ile Hermes'e kapsam/anahtar doğrulama, ödeme sonrası `renew`, cron askıya alma ve pilot metrik takibi öğretildi. |
 | Değişen dosyalar | `tools/tenant_admin.py`, `deploy/systemd/corememory-tenant-expiry.service`, `deploy/systemd/corememory-tenant-expiry.timer`, `docs/HERMES_OPERASYON.md`, `HERMES.md`, `tests/test_tenant_lifecycle.py`, `COREMEMORY.md` |
-| Doğrulama | `PYTHONPATH=src python -m pytest -q` (9/9), `python tools/kontrol.py` ve `git diff --check` geçti. |
+| Doğrulama | `PYTHONPATH=src python -m pytest -q` (9/9), `python tools/kontrol.py` ve `git diff --check` geçti; VPS'te `corememory-tenant-expiry.timer` aktif (`21:00` ilk tetikleme `0`), izole `/tmp` provası, `healthz` 200 ve komşular (`aifeed`/`seo` 200) doğrulandı. |
 | Engel | Gerçek ödeme sonrası webhook/otomatik aktivasyon henüz canlı ödeme ile doğrulanmadı; ödeme onayı sonrası `renew` komutu elle veya doğrulanmış kanaldan çalıştırılır. |
-| Açık iş | VPS üzerinde `git pull` + `corememory-tenant-expiry.timer` aktifleştirip ilk pilotta devre kadar geçen süreyi, tekrar kullanımı ve ödeme isteğini ölçmek. |
-| Eşitleme | Monster PC (`main`) ve GitHub (`origin/main`) eşitlendi; VPS üzerinde `git pull` ve timer aktivasyonu Hermes'e iletilecek. |
-| İlk sonraki adım | Hermes'in VPS'te `git pull` yapıp `corememory-tenant-expiry.timer` servisini başlatması ve [docs/HERMES_OPERASYON.md](docs/HERMES_OPERASYON.md) yönergesini izlemesi. |
+| Açık iş | İlk gönüllü pilotta devre kadar geçen süreyi (`pilot-metrics`), tekrar kullanımı ve ödeme isteğini ölçmek. |
+| Eşitleme | Monster PC (`main`), GitHub (`origin/main`) ve VPS (`/home/hermes/agent-work/corememory`) `94cad26` üzerinde eşitlendi. |
+| İlk sonraki adım | İlk pilot/müşteri talebinde [docs/HERMES_OPERASYON.md](docs/HERMES_OPERASYON.md) akışıyla kapsamı ve açık anahtar parmak izlerini doğrulayıp alanı aç. |
 
 ### Şifreli teslim (isteğe bağlı)
 
@@ -238,7 +238,7 @@ Her görüşmede kararı, gerekçeyi ve tarihi ekle. Üstteki aşama ile sırada
 | 02.01.2027 | Codex | Belge 2.2 · TR/EN rehberler, hizmet kapsamı ve fiyatlandırma eklendi. | İlk başvuruda alıcıları ve kapsamı doğrula. |
 | 02.01.2027 | Codex | Belge 2.3 · Çevrimdışı devir demosu ve teklif akışı eklendi. | İlk pilotta kullanım ve destek süresini ölç. |
 | 02.01.2027 | Codex ve Hermes | Belge 2.4 · Ürün sayfası, video ve gönüllü pilot bağlantısı yayımlandı. | İlk gönüllü ile devir süresini ölç. |
-| 02.01.2027 | Antigravity | Belge 2.5 · `tenant_admin.py` içine süre/yenileme/otomatik askıya alma (`check-expiry`, `renew`, `pilot-metrics`), saatlik `systemd` timer ve `docs/HERMES_OPERASYON.md` eklendi (`pytest` 9/9). | VPS'te `git pull` + `corememory-tenant-expiry.timer` başlat. |
+| 02.01.2027 | Antigravity + Hermes | Belge 2.5 · `tenant_admin.py` içine süre/yenileme/otomatik askıya alma (`check-expiry`, `renew`, `pilot-metrics`), saatlik `systemd` timer ve `docs/HERMES_OPERASYON.md` eklendi; Hermes VPS'te `94cad26` çekip `corememory-tenant-expiry.timer`'ı (`ExecMainStatus=0`) ve izole `/tmp` provasını doğruladı (`pytest` 9/9, `healthz` 200). | İlk pilot/müşteri talebinde alanı aç ve `pilot-metrics` ölç. |
 
 **Yeni sohbet için devam komutu**
 
