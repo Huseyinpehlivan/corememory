@@ -78,6 +78,22 @@ class AttachProjectTests(unittest.TestCase):
             self.assertFalse((repo / "AGENTS.md").exists())
             self.assertFalse((repo / "CLAUDE.md").exists())
 
+    def test_attach_enables_file_recall_with_last_modified_at(self) -> None:
+        with tempfile.TemporaryDirectory() as tmpdir:
+            root = Path(tmpdir)
+            repo = root / "search-repo"
+            repo.mkdir()
+            (repo / "yetki_kontrol.py").write_text("def check_auth():\n    return True\n", encoding="utf-8")
+
+            with BrainStore(root / "brain.db") as store:
+                attach_project(store, repo, write_docs=False, sync_hub=False)
+                hits = store.recall("search-repo", "yetki_kontrol", kind="file", limit=5)
+
+            self.assertEqual(len(hits), 1)
+            self.assertEqual(hits[0]["kind"], "file")
+            self.assertEqual(hits[0]["title"], "yetki_kontrol.py")
+            self.assertIn("last_modified_at", hits[0])
+
 
 if __name__ == "__main__":
     unittest.main()

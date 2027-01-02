@@ -253,7 +253,7 @@ class BrainStore:
                 now,
             ),
         )
-        if kind in {"symbol", "endpoint", "table", "doc"}:
+        if kind in {"file", "symbol", "endpoint", "table", "doc"}:
             self._upsert_fts(
                 nid,
                 project_id,
@@ -350,7 +350,7 @@ class BrainStore:
                     now,
                 )
             )
-            if kind in {"symbol", "endpoint", "table", "doc"}:
+            if kind in {"file", "symbol", "endpoint", "table", "doc"}:
                 fts_ids.append(nid)
                 fts_rows.append(
                     (nid, project_id, kind, qualname, f"{signature} {rel_path}", language)
@@ -1475,14 +1475,25 @@ class BrainStore:
                     ).fetchone()
                     if ev is not None and ev["status"] != "active":
                         continue
-                results.append(
-                    {
-                        "id": r["entry_id"],
-                        "kind": r["entry_kind"],
-                        "title": r["title"],
-                        "snippet": r["body"][:240],
-                    }
-                )
+                item: dict[str, Any] = {
+                    "id": r["entry_id"],
+                    "kind": r["entry_kind"],
+                    "title": r["title"],
+                    "snippet": r["body"][:240],
+                }
+                if r["entry_kind"] == "file":
+                    node_row = self.conn.execute(
+                        "SELECT meta_json FROM nodes WHERE node_id = ?",
+                        (r["entry_id"],),
+                    ).fetchone()
+                    if node_row is not None:
+                        try:
+                            meta = json.loads(node_row["meta_json"] or "{}")
+                        except json.JSONDecodeError:
+                            meta = {}
+                        if meta.get("last_modified_at"):
+                            item["last_modified_at"] = meta["last_modified_at"]
+                results.append(item)
                 if len(results) >= cap:
                     break
 

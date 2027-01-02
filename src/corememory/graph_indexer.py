@@ -143,6 +143,7 @@ class ExtractedFile:
     calls: dict[str, int] = field(default_factory=dict)
     tables: set[str] = field(default_factory=set)
     symbols_only: bool = False  # no grammar: definitions found, calls not analysed
+    last_modified_at: str = ""
 
 
 def project_root_key(project_id: str) -> str:
@@ -627,6 +628,14 @@ class GraphIndexer:
                 continue
             parsed = self.parse_file(root, fpath)
             if parsed is not None:
+                try:
+                    from datetime import datetime, timezone
+
+                    parsed.last_modified_at = datetime.fromtimestamp(
+                        fpath.stat().st_mtime, tz=timezone.utc
+                    ).isoformat(timespec="seconds")
+                except OSError:
+                    parsed.last_modified_at = ""
                 extracted_files.append(parsed)
 
         if not commit_sha and tree_hashes:
@@ -650,6 +659,13 @@ class GraphIndexer:
             _merge_same_named(ef)
             renamed = self._renamed_symbols(project_id, ef)
             self.store.delete_file_subgraph(project_id, ef.rel_path)
+            file_meta = _reference_meta(
+                calls=[f"{name}@{line}" for name, line in ef.calls.items()],
+                imports=ef.imports,
+                tables=ef.tables,
+            )
+            if ef.last_modified_at:
+                file_meta["last_modified_at"] = ef.last_modified_at
             file_nid = self.store.upsert_node(
                 project_id,
                 kind="file",
@@ -660,11 +676,7 @@ class GraphIndexer:
                 end_line=ef.line_count,
                 content_hash=ef.content_hash,
                 language=ef.language,
-                meta=_reference_meta(
-                    calls=[f"{name}@{line}" for name, line in ef.calls.items()],
-                    imports=ef.imports,
-                    tables=ef.tables,
-                ),
+                meta=file_meta,
                 commit=False,
             )
             for sym in ef.symbols:
