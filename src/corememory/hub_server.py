@@ -379,41 +379,17 @@ def ingest_sync_batch(
                 store.ensure_project(pid, last_indexed_commit=commit_ref)
             for deleted_rel in payload.get("deleted_files") or []:
                 store.delete_file_subgraph(pid, str(deleted_rel))
-            snapshot_ids: set[str] = set()
-            for n in payload.get("nodes") or []:
-                if not isinstance(n, dict):
-                    continue
-                node_id = store.upsert_node(
-                    pid,
-                    kind=str(n.get("kind", "symbol")),
-                    qualname=str(n.get("qualname", "")),
-                    rel_path=str(n.get("rel_path", "")),
-                    signature=str(n.get("signature", "")),
-                    start_line=int(n.get("start_line", 0)),
-                    end_line=int(n.get("end_line", 0)),
-                    content_hash=str(n.get("content_hash", "")),
-                    language=str(n.get("language", "")),
-                    node_id=str(n.get("node_id", "")) or None,
-                    commit=False,
-                )
-                snapshot_ids.add(node_id)
-                skeleton_nodes += 1
             # A snapshot is the whole code graph, so it replaces the old one in this transaction.
             # A delta has no nodes, and an empty snapshot is not proof that the code is gone.
-            if ptype == "graph_skeleton_snapshot" and snapshot_ids:
-                skeleton_removed += store.prune_structural_nodes(pid, snapshot_ids)
-                store.delete_structural_edges(pid)
-            for e in payload.get("edges") or []:
-                if not isinstance(e, dict):
-                    continue
-                store.upsert_edge(
-                    pid,
-                    str(e.get("src_id", "")),
-                    str(e.get("dst_id", "")),
-                    str(e.get("relation", "CALLS")),
-                    commit=False,
-                )
-                skeleton_edges += 1
+            n_up, e_up, n_rem = store.bulk_upsert_skeleton(
+                pid,
+                list(payload.get("nodes") or []),
+                list(payload.get("edges") or []),
+                replace_snapshot=(ptype == "graph_skeleton_snapshot"),
+            )
+            skeleton_nodes += n_up
+            skeleton_edges += e_up
+            skeleton_removed += n_rem
             store.conn.commit()
             accepted += 1
 

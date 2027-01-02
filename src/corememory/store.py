@@ -301,6 +301,134 @@ class BrainStore:
         if commit:
             self.conn.commit()
 
+    def bulk_upsert_skeleton(
+        self,
+        project_id: str,
+        nodes: list[dict[str, Any]],
+        edges: list[dict[str, Any]],
+        *,
+        replace_snapshot: bool = False,
+    ) -> tuple[int, int, int]:
+        """Batch-upsert sanitized structural skeleton nodes and edges in one transaction.
+
+        Returns `(nodes_upserted, edges_upserted, nodes_removed)`.
+        Caller commits.
+        """
+        now = utc_now_iso()
+        node_rows: list[tuple[Any, ...]] = []
+        fts_ids: list[str] = []
+        fts_rows: list[tuple[str, str, str, str, str, str]] = []
+        snapshot_ids: set[str] = set()
+
+        for n in nodes:
+            if not isinstance(n, dict):
+                continue
+            kind = str(n.get("kind", "symbol"))
+            qualname = str(n.get("qualname", ""))
+            rel_path = normalize_rel_path(str(n.get("rel_path", ""))) if n.get("rel_path") else ""
+            signature = str(n.get("signature", ""))
+            start_line = int(n.get("start_line", 0) or 0)
+            end_line = int(n.get("end_line", 0) or 0)
+            content_hash = str(n.get("content_hash", ""))
+            language = str(n.get("language", ""))
+            meta = n.get("meta") if isinstance(n.get("meta"), dict) else {}
+            nid = str(n.get("node_id", "")) or make_node_id(project_id, kind, qualname)
+            snapshot_ids.add(nid)
+            node_rows.append(
+                (
+                    nid,
+                    project_id,
+                    kind,
+                    qualname,
+                    rel_path,
+                    signature,
+                    start_line,
+                    end_line,
+                    content_hash,
+                    language,
+                    json.dumps(meta, ensure_ascii=False),
+                    now,
+                )
+            )
+            if kind in {"symbol", "endpoint", "table", "doc"}:
+                fts_ids.append(nid)
+                fts_rows.append(
+                    (nid, project_id, kind, qualname, f"{signature} {rel_path}", language)
+                )
+
+        if node_rows:
+            self.conn.executemany(
+                """
+                INSERT INTO nodes(
+                    node_id, project_id, kind, qualname, rel_path, signature,
+                    start_line, end_line, content_hash, language, meta_json, updated_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ON CONFLICT(node_id) DO UPDATE SET
+                    qualname = excluded.qualname,
+                    rel_path = excluded.rel_path,
+                    signature = excluded.signature,
+                    start_line = excluded.start_line,
+                    end_line = excluded.end_line,
+                    content_hash = excluded.content_hash,
+                    language = excluded.language,
+                    meta_json = excluded.meta_json,
+                    updated_at = excluded.updated_at
+                """,
+                node_rows,
+            )
+        if fts_ids:
+            self.conn.execute(
+                "DELETE FROM memory_fts WHERE entry_id IN (SELECT value FROM json_each(?))",
+                (json.dumps(fts_ids),),
+            )
+            self.conn.executemany(
+                """
+                INSERT INTO memory_fts(entry_id, project_id, entry_kind, title, body, tags)
+                VALUES (?, ?, ?, ?, ?, ?)
+                """,
+                fts_rows,
+            )
+
+        removed = 0
+        if replace_snapshot and snapshot_ids:
+            removed = self.prune_structural_nodes(project_id, snapshot_ids)
+            self.delete_structural_edges(project_id)
+
+        edge_rows: list[tuple[Any, ...]] = []
+        for e in edges:
+            if not isinstance(e, dict):
+                continue
+            src_id = str(e.get("src_id", ""))
+            dst_id = str(e.get("dst_id", ""))
+            relation = str(e.get("relation", "CALLS"))
+            if not src_id or not dst_id or src_id == dst_id:
+                continue
+            weight = float(e.get("weight", 1.0) or 1.0)
+            meta = e.get("meta") if isinstance(e.get("meta"), dict) else {}
+            edge_rows.append(
+                (
+                    project_id,
+                    src_id,
+                    dst_id,
+                    relation,
+                    weight,
+                    json.dumps(meta, ensure_ascii=False),
+                )
+            )
+        if edge_rows:
+            self.conn.executemany(
+                """
+                INSERT INTO edges(project_id, src_id, dst_id, relation, weight, meta_json)
+                VALUES (?, ?, ?, ?, ?, ?)
+                ON CONFLICT(project_id, src_id, dst_id, relation) DO UPDATE SET
+                    weight = excluded.weight,
+                    meta_json = excluded.meta_json
+                """,
+                edge_rows,
+            )
+
+        return len(node_rows), len(edge_rows), removed
+
     def delete_file_subgraph(self, project_id: str, rel_path: str) -> None:
         """Remove structural nodes and structural edges originating from a modified/deleted file."""
         clean_path = normalize_rel_path(rel_path)
