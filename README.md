@@ -7,13 +7,35 @@
 
 Kodlama ajanları için ortak proje hafızası · Shared project memory for AI coding agents
 
-[**Devir örneğini deneyin · Try a handoff**](docs/DENEME.md)
+[**Ücretsiz dene · Try free**](#demo)　·　[**Yönetilen Hub · Managed Hub**](#pricing)　·　[**Teklif iste · Get a quote**](mailto:huseyin@huseyinpehlivan.com?subject=CoreMemory%20Hub&body=Plan%20(Starter%20%2F%20Professional%20%2F%20Business%20%2F%20Enterprise)%3A%20%0D%0AProje%20say%C4%B1s%C4%B1%20%2F%20Projects%3A%20%0D%0AEkip%20b%C3%BCy%C3%BCkl%C3%BC%C4%9F%C3%BC%20%2F%20Team%20size%3A%20%0D%0AKullan%C4%B1lan%20ara%C3%A7lar%20%2F%20Tools%3A%20%0D%0AHedef%20%2F%20Goal%3A%20%0D%0A)
 
 [![CoreMemory CI](https://github.com/Huseyinpehlivan/corememory/actions/workflows/ci.yml/badge.svg)](https://github.com/Huseyinpehlivan/corememory/actions/workflows/ci.yml) · [Python 3.11+](pyproject.toml) · [MIT](LICENSE) · [Pehlivan Core](https://pehlivancore.com)
 
 [**Türkçe**](#tr)　·　[**English**](#en)　·　[Kurulum / Quickstart](#quickstart)　·　[Tasarruf / Savings](#savings)　·　[Fiyatlar / Pricing](#pricing)
 
 </div>
+
+<a id="demo"></a>
+
+## İlk devir · First handoff
+
+**TR** [ZIP dosyasını indirin](https://github.com/Huseyinpehlivan/corememory/archive/refs/heads/main.zip), açın ve README.md dosyasının bulunduğu klasörde aşağıdaki komutu çalıştırın. Python 3.11+ yeterli. Hesap, API anahtarı veya ek paket gerekmez.
+
+**EN** [Download the ZIP](https://github.com/Huseyinpehlivan/corememory/archive/refs/heads/main.zip), extract it and run this command in the folder containing README.md. All you need is Python 3.11+. No account, API key or extra packages required.
+
+~~~bash
+python tests/test_handoff_demo.py
+~~~
+
+| Oturum / Session | Ne oldu? | What happened? |
+| --- | --- | --- |
+| A · demo-001 | Normal arama geçti. Boş sorgu denenmedi. | Regular search passed. Empty query untested. |
+| B · demo-001 | Sonraki işi okudu. Boş sorgu için test yaz. | Recovered the next task. Write an empty-query test. |
+| B · demo-002 | Sürüm değişti. Önceki sonucu yeniden kontrol et. | Revision changed. Recheck the previous result. |
+
+**TR** Çıktıda `OK` görünce [kendi ajanınızı bağlayın](docs/BAGLANTI.md). Demo iki ajanı ayrı komut satırı süreçleriyle canlandırır. Geçici veritabanı kapanışta silinir.
+
+**EN** Once you see `OK`, [connect your own agent](docs/BAGLANTI.md). Separate command-line processes simulate two agents. The temporary database is removed on exit.
 
 <a id="tr"></a>
 
@@ -109,17 +131,18 @@ Start offline with local SQLite. Building the code graph requires no language mo
 
 **EN** Pehlivan Core Hub prices are indicative monthly rates in USD per managed workspace. Pehlivan Core provides a separate SQLite database on shared infrastructure, daily backups and distinct reader and writer access. A node represents an item such as a file or function in the code graph. Self-hosting costs depend on your infrastructure.
 
-> **[Teklif iste / Request a quote](mailto:huseyin@huseyinpehlivan.com?subject=CoreMemory%20Hub)** · [pehlivancore.com](https://pehlivancore.com)  
-> Proje sayınızı ve tahmini kapasitenizi yazın. Fiyat ve kapsam etkinleştirmeden önce teyit edilir.  
-> Send your project count and estimated capacity. We confirm pricing and scope before activation.
+> **[Teklif iste / Request a quote](mailto:huseyin@huseyinpehlivan.com?subject=CoreMemory%20Hub&body=Plan%20(Starter%20%2F%20Professional%20%2F%20Business%20%2F%20Enterprise)%3A%20%0D%0AProje%20say%C4%B1s%C4%B1%20%2F%20Projects%3A%20%0D%0AEkip%20b%C3%BCy%C3%BCkl%C3%BC%C4%9F%C3%BC%20%2F%20Team%20size%3A%20%0D%0AKullan%C4%B1lan%20ara%C3%A7lar%20%2F%20Tools%3A%20%0D%0AHedef%20%2F%20Goal%3A%20%0D%0A)** · [pehlivancore.com](https://pehlivancore.com)  
+> **TR** Planı, proje sayısını ve ekibinizin ihtiyacını yazın. Kapsam ve fiyatı etkinleştirmeden önce birlikte doğrularız. Kaynak kodu, parola veya API anahtarı göndermeyin.
+>
+> **EN** Share your plan, project count and team needs. We confirm scope and price with you before activation. Keep source code, passwords and API keys out of your request.
 
 <a id="quickstart"></a>
 
 ## Hızlı kurulum · Quickstart
 
-**TR** Python 3.11 veya üzeri bir sanal ortamda çalışın. Aşağıdaki komutlar CoreMemory'nin kendi kaynak kodunu örnek proje olarak indeksler.
+**TR** Python 3.11 veya üzeri bir sanal ortamda çalışın. ZIP dosyasını açtıysanız ilk iki komutu atlayın. Aşağıdaki komutlar CoreMemory'nin kendi kaynak kodunu örnek proje olarak indeksler.
 
-**EN** Use a Python 3.11+ virtual environment. These commands index CoreMemory's own source as a sample project.
+**EN** Use a Python 3.11+ virtual environment. If you extracted the ZIP, skip the first two commands. These commands index CoreMemory's own source as a sample project.
 
 ~~~bash
 git clone https://github.com/Huseyinpehlivan/corememory.git
