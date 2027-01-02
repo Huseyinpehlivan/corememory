@@ -1,13 +1,13 @@
 # CoreMemory | Proje ve karar takibi
 
-**2 Ocak 2027 · Belge 2.0 · Hüseyin Pehlivan · Pehlivan Core**
+**2 Ocak 2027 · Belge 2.1 · Hüseyin Pehlivan · Pehlivan Core**
 
 | Başlık | Güncel durum |
 |---|---|
 | Aşama | 05 Tamamlandı — Tam Üretim + Açık Kaynak & Yönetilen İzole VPS Alanı Sistemi (`D01`–`D13`) |
 | Kesin karar | İsteyen MIT açık kaynak olarak kendi kurar, isteyen Pehlivan Core ile iletişime geçip VPS üzerinde fiziksel izole alan (`data/tenants/<alan>.db`) alır |
-| Kurulum | Monster PC (5 ajan otomatik MCP bağlı) ve Hermes VPS Hub (`127.0.0.1:3015`, `~12,8 MB` RAM, çok kiracılı izole alan + günlük yedekleme aktif) tam senkronda. |
-| Sıradaki konu | Aktif projelerde (`ikas`, `Agent Head Office`, `php-worktime`) günlük geliştirme; talep geldiğinde `tools/tenant_admin.py create` ile tek komutta müşteri alanı açmak |
+| Kurulum | Aşama 05 temel kurulumu tamamlandı. 2.1 teslim seçeneği için hedef ortamda ayrıca kurulum gerekir. |
+| Sıradaki konu | Yönetilen alanlarda alıcı doğrulaması ve şifreli teslim seçeneğinin devreye alınması |
 | Takip | Bu dosya bağımsız tutulur. Agent Head Office ayrı bir projedir. |
 
 ## Tüm ajanlar için çalışma ve devir talimatı
@@ -18,15 +18,31 @@ Antigravity, ChatGPT, Codex, Claude Code, Hermes ve projede görev alan diğer a
 
 | Alan | Son kayıt |
 |---|---|
-| Tarih ve ajan | 02.01.2027 · Antigravity + Hermes |
-| Çalışma alanı | `C:\KODLAMA-KÜTÜPHANE\COREMEMORY` (`main`) ⇄ `/home/hermes/agent-work/corememory` (`memory.pehlivancore.com`) |
-| Tamamlanan | 1) `Aşama 05` kapsamında Hub sunucusuna sıfır ek RAM ve sıfır kesintiyle (`mtime` hot-reload) fiziksel izole çok kiracılı VPS alan desteği (`data/tenants/<tenant_id>.db`, yalnızca `SHA-256` token hash saklama, proje/düğüm kotası, `/api/v1/whoami`) eklendi; 2) Sunucu tarafı alan yönetim aracı `tools/tenant_admin.py` (`create/list/suspend/resume/rotate`) ve müşteri tarafı tek-komut kurulum sihirbazı `tools/connect_agents.py` (`--auto-wire`) yazıldı; 3) `tools/backup_restore.py` tüm kiracı veritabanlarını da otomatik yedekleyecek şekilde güncellendi; 4) `README.md` (TR/EN) ve `docs/BAGLANTI.md` içine "Ücretsiz Açık Kaynak Kurulum veya Pehlivan Core Yönetilen VPS Alanı" modeli eklendi. |
-| Değişen dosyalar | `COREMEMORY.md`, `README.md`, `docs/BAGLANTI.md`, `src/corememory/hub_server.py`, `tools/tenant_admin.py`, `tools/connect_agents.py`, `tools/backup_restore.py`, `tools/kontrol.py`, `tests/test_corememory.py` |
-| Doğrulama | Fiziksel kiracı izolasyonu, kota aşımı (`403`), anlık askıya alma (`403`), ham token saklamama ve `connect_agents.py` otomatik bağlama testleri dahil tam ve sıfır bağımlılıklı `PYTHONPATH=src python -m pytest -q` (6/6), `python tools/kontrol.py` ve `git diff --check` geçti. |
-| Engel | Yok. |
-| Açık iş | Yok — `Aşama 00` ile `Aşama 05` arasındaki tüm fazlar tamamlandı ve canlıya alındı. |
-| Eşitleme | Monster PC (`main`), GitHub (`origin/main`) ve `https://memory.pehlivancore.com` eşitlendi. |
-| İlk sonraki adım | Yeni müşteri/ekip talebi geldiğinde VPS üzerinde `python3 tools/tenant_admin.py create <alan-adi>` komutunu çalıştırıp çıkan bağlantıyı paylaş. |
+| Tarih ve ajan | 02.01.2027 · Codex |
+| Çalışma alanı | GitHub `main` dalındaki `1708df7` temel alınarak ayrı çalışma kopyası hazırlandı. |
+| Tamamlanan | Windows ve Linux için GitHub Actions testleri ve isteğe bağlı şifreli teslim eklendi. |
+| Değişen dosyalar | `.github/workflows/ci.yml`, `tools/handoff.py`, `tools/tenant_admin.py`, `tests/test_handoff.py`, `COREMEMORY.md` |
+| Doğrulama | Windows, Python 3.14, geçici verilerle 7/7 test ve belge kontrolü geçti. |
+| Engel | Canlı teslim için alıcının açık anahtar parmak izi bağımsız kanaldan doğrulanmalıdır. |
+| Açık iş | Dağıtım öncesinde Actions sonuçlarını ve hedef ortam bağımlılığını kontrol et. |
+| Eşitleme | Bu kayıt kaynak kodu kapsar. Canlı sunucuya dağıtım veya gerçek müşteri işlemi yapılmadı. |
+| İlk sonraki adım | Hedef ortamda deneme anahtarlarıyla teslimi doğrula. |
+
+### Şifreli teslim (isteğe bağlı)
+
+Yönetici ve alıcı için `python -m pip install "cryptography>=46"` gerekir. Örnekteki dosyaları depo dışında, yalnızca ilgili kullanıcının erişebildiği klasörlerde tutun. Windows'ta klasör erişim izinlerini ayrıca kontrol edin.
+
+1. Her alıcı kendi cihazında `python tools/handoff.py keygen ../keys` çalıştırır. En az 14 karakterlik güçlü bir parola kullanır. Yalnızca `public.pem` dosyasını yöneticiye iletir. Yönetici SHA-256 parmak izini ayrı bir güvenilir kanaldan doğrular. Özel anahtar ve parola alıcıda kalır.
+2. Yönetici aynı anda tek yönetim işlemi yürütür. Aşağıdaki örnekte büyük harfli değerleri doğrulanmış parmak izleriyle değiştirir. Çıktı klasörü yeni olmalıdır.
+
+```sh
+python tools/tenant_admin.py --data-dir data create example --delivery ../delivery ../writer.pem WRITER_SHA256 ../reader.pem READER_SHA256
+```
+
+3. Başarılı sonuçtan sonra yönetici her alıcıya yalnızca kendi `example.writer.sealed` veya `example.reader.sealed` paketini doğrulanmış bir kanaldan gönderir. Hata halinde paketleri göndermeden önce kaydı kontrol eder. Paketler yeniden açılabilir. Erişim iptali için sunucudaki anahtarlar yenilenmelidir.
+4. Okuyucu `python tools/handoff.py receive ../keys/private.pem ../example.reader.sealed example reader ../private/.env` çalıştırır. Yeni dosyada açık metin erişim anahtarı bulunur. Dosyayı paylaşmayın. Hub adresini bağımsız olarak doğrulayıp `COREMEMORY_HUB_URL` değerini ekleyin ve `/api/v1/whoami` üzerinden rolü kontrol edin.
+
+**Uyumluluk:** `--delivery` olmadan eski `create` ve `rotate` komutları açık metin anahtar gösterir. Bunları kayıt tutan oturumlarda kullanmayın.
 
 ### Her oturum başında
 
@@ -210,6 +226,7 @@ Her görüşmede kararı, gerekçeyi ve tarihi ekle. Üstteki aşama ile sırada
 | 02.01.2027 | Antigravity + Hermes | Belge 1.8: Çevrimiçi SQLite yedekleme ve izole geçici Hub + `/brain/` geri yükleme doğrulama aracı (`tools/backup_restore.py` + günlük `corememory-backup.timer`) eklendi; Bölüm 6'daki son kurulum/felaket kurtarma maddesi (7/7) Monster PC ve VPS üzerinde doğrulandı. | Günlük proje geliştirmelerinde `Aşama 04` token tasarrufu ölçümlerini biriktir. |
 | 02.01.2027 | Antigravity | Belge 1.9 (`Aşama 04` Tamamlandı): Tüm yerel ajanlar (`Antigravity`, `Claude Code`, `Codex`, `Cursor`, `Yerel Hermes`) otomatik CoreMemory döngüsüne bağlandı; `tools/token_benchmark.py` ile 2 proje × 3 görev `tiktoken` A/B deneyi **`%94,83` net token tasarrufu** (`126.506 → 6.542` token, `$0` API maliyeti, `%100` doğruluk) ile doğrulandı ve `README.md` (`v0.2.0` TR/EN) güncellendi. | Tüm projelerde otomatik CoreMemory ile üretime devam et; istenirse `Aşama 05` ticari SaaS/VPS katmanını planla. |
 | 02.01.2027 | Antigravity + Hermes | Belge 2.0 (`Aşama 05` Tamamlandı): İsteyenin açık kaynak kurabildiği, isteyenin Pehlivan Core'dan fiziksel izole VPS alanı (`data/tenants/<alan>.db`) alabildiği çok kiracılı sistem (`tools/tenant_admin.py` + `tools/connect_agents.py` + `/api/v1/whoami` + kota/askıya alma) tamamlanıp GitHub ve VPS'te doğrulandı. | Günlük projelerde üretime devam et; talep geldiğinde `tenant_admin.py create` ile alan aç. |
+| 02.01.2027 | Codex | Belge 2.1 · CI ve iki ayrı rol için şifreli teslim seçeneği eklendi. Windows üzerinde 7 test geçti. | Dağıtım öncesi CI sonuçlarını ve anahtar teslimini doğrula. |
 
 **Yeni sohbet için devam komutu**
 
