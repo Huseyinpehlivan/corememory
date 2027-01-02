@@ -30,7 +30,7 @@ from .scrubber import scrub_payload
 from .store import BrainStore
 from .visualizer import export_brain_html
 
-MAX_BODY_BYTES = 4 * 1024 * 1024  # 4 MiB safety cap
+MAX_BODY_BYTES = 16 * 1024 * 1024  # 16 MiB safety cap
 
 
 def build_openapi_spec(public_url: str = "https://memory.pehlivancore.com") -> dict[str, Any]:
