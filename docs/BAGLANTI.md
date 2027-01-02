@@ -1,85 +1,100 @@
-# Çoklu Ajan Bağlantı Rehberi | Multi-Agent Connection Guide
+# Ajan bağlantıları · Agent connections
 
-Bu belge **Antigravity, Claude Code, Claude Desktop, ChatGPT (Web/Mobil Custom GPT), Codex/Cursor ve Hermes** ajanlarının tek merkez `CoreMemory` yazılım beynine nasıl bağlanacağını açıklar.
+[CoreMemory](../README.md) · [Bağlantı / Connections](BAGLANTI.md) · [Veri sınırları / Data boundaries](PLAN.md) · [Deneme / Exercise](DENEME.md)
 
----
+| İhtiyacınız | Your goal | Yol / Route |
+| --- | --- | --- |
+| Tek bilgisayar | One computer | 01 · MCP |
+| Ekip veya ikinci cihaz | Team or second device | 02 · Hub |
+| Barındırma hizmeti | Managed hosting | 03 · Pehlivan Core |
+| Tarayıcıdan erişim | Browser access | 04 · HTTPS |
 
-## 1. Antigravity (Gemini) — Yerel MCP
-`~/.gemini/config/mcp_config.json` içinde tanımlıdır:
+## 01 · Yerel bağlantı / Local connection
 
-```json
+**TR** [Hızlı kurulumu](../README.md#quickstart) tamamlayın. İstemcinizin MCP ayarlarına aşağıdaki tanımı ekleyin. Python yolunu CoreMemory kurulu ortama, veritabanı yolunu ortak yerel dosyanıza göre değiştirin. Windows örneği için C:/work/corememory/data/corememory.db kullanabilirsiniz.
+
+**EN** Complete the [quickstart](../README.md#quickstart). Add this server to your client's MCP configuration. Replace both paths with the Python interpreter where CoreMemory is installed and your shared local database. A Windows path can look like C:/work/corememory/data/corememory.db.
+
+**Claude Desktop · Claude Code · Cursor · Windsurf · Antigravity**
+
+~~~json
 {
   "mcpServers": {
     "corememory": {
-      "command": "python",
-      "args": ["-m", "corememory", "mcp"],
-      "env": {
-        "PYTHONPATH": "C:/KODLAMA-KÜTÜPHANE/COREMEMORY/src",
-        "COREMEMORY_DB": "C:/KODLAMA-KÜTÜPHANE/COREMEMORY/data/corememory.db"
-      }
+      "command": "/path/to/venv/bin/python",
+      "args": ["-m", "corememory", "--db", "/path/to/data/corememory.db", "mcp"]
     }
   }
 }
-```
+~~~
 
-## 2. Claude Code CLI & Claude Desktop — Yerel MCP
-`~/.claude.json` (veya Claude Desktop `claude_desktop_config.json`) içindeki `mcpServers` alanına aynı `corememory` bloğu eklenir; yerel `.env` dosyası sayesinde `brain_sync` çağrıları otomatik olarak `https://memory.pehlivancore.com` ile eşitlenir.
+**Codex · config.toml**
 
-Farklı bir bilgisayarda çalışırken:
-1. `git clone https://github.com/Huseyinpehlivan/corememory.git`
-2. `.env` dosyasına VPS üzerindeki `claude-code` yazıcı anahtarını (`COREMEMORY_HUB_TOKEN=...`) tanımla.
-3. `python -m corememory remote-brief <project_id>` ile son devri çek veya MCP sunucusunu bağla.
+~~~toml
+[mcp_servers.corememory]
+command = "/path/to/venv/bin/python"
+args = ["-m", "corememory", "--db", "/path/to/data/corememory.db", "mcp"]
+~~~
 
-## 3. ChatGPT (Web, Masaüstü ve Mobil Uygulama) — Custom GPT Actions
-ChatGPT yerel diske erişemediği için doğrudan canlı HTTPS sunucusuna (`https://memory.pehlivancore.com`) bağlanır:
+**TR** Mevcut sunucularınızı koruyun. İstemciyi yeniden açın ve örnek proje için son devri isteyin. Boş sonuç alırsanız veritabanı yolunu ve proje kimliğini karşılaştırın.
 
-1. ChatGPT'de **My GPTs → Create a GPT → Configure → Actions → Create new action** ekranını aç.
-2. **Import from URL** kutusuna şu adresi gir:
-   `https://memory.pehlivancore.com/openapi.json`
-3. **Authentication** bölümünde **API Key** → **Auth Type: Bearer** seç:
-   - Yalnızca projeleri, kod grafını ve kararları okumasını istiyorsan `hermes-observer` (salt okunur) anahtarını gir.
-   - ChatGPT ile aldığın kararları doğrudan beyne kaydetmesini (`recordProjectMemory`) istiyorsan ayrı bir yazıcı anahtarını gir.
-4. Artık telefondan bile ChatGPT'ye *"CoreMemory'deki projelerimi listele ve ikas-seo'da nerede kaldığımızı göster"* diyebilirsin.
+**EN** Preserve existing server entries. Reopen the client and request the last handoff for your sample project. If nothing appears, compare the database path and project ID.
 
-## 4. OpenAI Codex CLI / Cursor / Windsurf
-- **Cursor / Windsurf (`mcp.json`):** Yukarıdaki `corememory` stdio MCP tanımını ekle.
-- **Codex CLI (`~/.codex/config.toml`):**
-  ```toml
-  [mcp_servers.corememory]
-  command = "python"
-  args = ["-m", "corememory", "mcp"]
-  env = { PYTHONPATH = "C:/KODLAMA-KÜTÜPHANE/COREMEMORY/src", COREMEMORY_DB = "C:/KODLAMA-KÜTÜPHANE/COREMEMORY/data/corememory.db" }
-  ```
+## 02 · Kendi sunucunuz / Self-hosted Hub
 
-## 5. Hermes (VPS & Telegram)
-- VPS üzerinde `/home/hermes/agent-work/corememory` altında doğrudan çalışır.
-- Gözlem ve Telegram durum sorgularında salt okunur `hermes-observer` kimliğini, sunucu görev devirlerinde `hermes-worker` kimliğini kullanır.
+**TR** Depo kökünde .env.example dosyasından özel bir .env oluşturun. Okuma ve yazma için farklı anahtarlar tanımlayın. Hub'ı yerel ağ arayüzünde başlatın ve uzak bağlantıyı yalnızca doğrulanmış HTTPS üzerinden açın.
 
-## 6. Görsel Yazılım Beyni Grafı (`https://memory.pehlivancore.com/brain/`)
-- `tools/brain_web.py` aracı Hub SQLite veritabanını salt okunur modda açarak sıfır harici bağımlılıklı, tek dosyalık interaktif 3 sütunlu HTML beyin haritası üretir (`corememory-brain-web.timer` ile 15 dakikada bir yenilenir).
-- Sayfa Nginx HTTP Basic Auth (`auth_basic`, `Cache-Control: no-store`, `X-Robots-Tag: noindex, nofollow`) arkasında korunur.
-- Parolayı komut satırı geçmişine sızdırmadan yenilemek için VPS üzerinde:
-  ```bash
-  cd /home/hermes/agent-work/corememory && bash tools/brain_password.sh
-  ```
+**EN** Create a private .env from .env.example in the repository root. Configure separate reader and writer tokens. Bind the Hub to loopback and expose remote access only through verified HTTPS.
 
-## 7. Yönetilen İzole VPS Alanı Açma ve Müşteri Bağlantısı (Multi-Tenant Spaces)
+~~~bash
+python -m corememory --db data/corememory.db hub --host 127.0.0.1 --port 3015
+~~~
 
-Sunucu sahibi (VPS üzerinde servisi yeniden başlatmadan anında izole müşteri/ekip alanı açmak için):
-```bash
-# Yeni fiziksel izole veritabanı (data/tenants/<alan>.db) ve SHA-256 hash'li anahtarlar üretir
-python3 tools/tenant_admin.py create ornek-ekip --name "Örnek Ekip" --contact "dev@ornek.com" --max-projects 5
+[Docker · systemd · Nginx](../deploy/) · [Veri denetimi / Data review](PLAN.md)
 
-# Mevcut alanları ve kota kullanımını listele / askıya al / aktifleştir / anahtar yenile
-python3 tools/tenant_admin.py list
-python3 tools/tenant_admin.py suspend ornek-ekip
-python3 tools/tenant_admin.py resume ornek-ekip
-python3 tools/tenant_admin.py rotate ornek-ekip
-```
+**TR** İstemcide önce hedef adresi ve rolü doğrulayın. Aşağıdaki örnek alan adını değiştirin. Bağlantı aracı .env dosyasını yeniden yazabilir. Önce özel bir yedek alın. İsteğe bağlı `--auto-wire` yerel ajan yapılandırmalarını değiştirir.
 
-Alan tahsis edilen kullanıcının kendi bilgisayarında tüm ajanlarını (Claude Code, Codex, Cursor) **tek komutla** bağlaması için:
-```bash
-git clone https://github.com/Huseyinpehlivan/corememory.git
-cd corememory
-python tools/connect_agents.py --url https://memory.pehlivancore.com --auto-wire
-```
+**EN** Verify the destination and role on the client. Replace the example domain below. Back up your existing .env privately because the connection tool can overwrite it. The optional `--auto-wire` flag modifies local agent settings.
+
+~~~bash
+python tools/connect_agents.py --url https://memory.example.com
+python -m corememory remote-brief demo
+~~~
+
+## 03 · Yönetilen alan / Managed workspace
+
+**TR** [Planları karşılaştırın](../README.md#pricing). Hizmet için proje sayınızı ve yaklaşık düğüm ihtiyacınızı iletin. Her rol için ayrı bir anahtar çifti oluşturun. Aşağıdaki komutları kendi cihazınızda, iki farklı yeni klasörle kullanın.
+
+**EN** [Compare plans](../README.md#pricing). Send the number of projects and estimated graph nodes. Create a separate key pair for each role. Run these commands on the recipient device using two new directories.
+
+~~~bash
+python -m pip install "cryptography>=46"
+python tools/handoff.py keygen ../reader-keys
+python tools/handoff.py keygen ../writer-keys
+~~~
+
+**TR** Yalnızca public.pem dosyalarını ilgili rolü belirterek iletin. SHA-256 parmak izlerini ikinci bir güvenilir kanaldan doğrulayın. Özel anahtarı ve parolayı paylaşmayın. Örnekteki example alan adını değiştirin. Hedef klasör özel, çıktı dosyası yeni olmalıdır.
+
+**EN** Send only the public.pem files with their roles. Confirm SHA-256 fingerprints through a second trusted channel. Keep the private keys and passphrases on the recipient device. Replace example with the assigned tenant ID. Use a private parent directory and a new output file.
+
+~~~bash
+python tools/handoff.py receive ../reader-keys/private.pem ../example.reader.sealed example reader ../private/.env
+~~~
+
+**TR** Çıktı açık metin anahtar içerir. Dosyayı Git'e eklemeyin. Doğrulanmış COREMEMORY_HUB_URL değerini ekleyin, uygulamanın özel ortamına yükleyin ve /api/v1/whoami yanıtında alan ile rolü kontrol edin. Yazıcı için ayrı ortam kullanın.
+
+**EN** The output contains a plaintext token. Never commit it. Add the verified COREMEMORY_HUB_URL, load the file into the application's private environment and check the tenant and role via /api/v1/whoami. Keep the writer in a separate environment.
+
+## 04 · ChatGPT Actions, Hermes & HTML
+
+**TR** Actions için kendi Hub adresinizdeki /openapi.json şemasını içe aktarın. Bearer anahtarını kimlik doğrulama ayarına girin. ChatGPT ve Hermes durum sorguları için okuyucu rolü yeterlidir. Yazma yetkisini yalnızca kaydetmesi gereken ajanlara verin.
+
+**EN** Import /openapi.json from your own Hub for Actions. Set the Bearer token in authentication settings. The reader role is sufficient for ChatGPT and Hermes status requests. Give write access only to agents that need to save records.
+
+~~~bash
+python tools/brain_web.py --db data/corememory.db --out data/brain/index.html
+~~~
+
+**TR** HTML çıktısı proje verisi içerir. Erişimi sınırlandırın. /brain/ sayfasını kendi sunucunuzda yayımlarsanız kimlik doğrulaması kullanın.
+
+**EN** The generated HTML contains project data. Restrict access and require authentication if you host /brain/ on your server.
