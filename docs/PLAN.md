@@ -1,30 +1,41 @@
-# Yerel çalışma sırası
+# Veri sınırları ve kurulum · Data boundaries and deployment
 
-## 1. Veri sınırları • K01
+[CoreMemory](../README.md) · [Bağlantı / Connections](BAGLANTI.md) · [Veri sınırları / Data boundaries](PLAN.md) · [Deneme / Exercise](DENEME.md)
 
-Aşağıdaki tablo tartışma önerisidir. Karar verilene kadar ağ üzerinden kayıt gönderme.
+## 01 · K01 — Veriyi seçin / Choose the data
 
-| Bilgi | Yerelde saklama | İleride VPS'e aktarım |
-|---|---|---|
-| Kaynak kod, sohbet, tam dosya yolu | Gerektiği kadar | Varsayılan olarak kapalı |
-| Proje takma adı, görev, test durumu | Evet | Alan bazında izinle |
-| Özet, grafik, vektör | Önce yerelde | Her biri için ayrı karar |
-| Parola, erişim anahtarı, personel bilgisi | Hafıza kaydına alma | Kapalı |
+**TR** Çevrimdışı başlayın. Eşitlemeden önce projenin dışarı gönderilecek kayıtlarını inceleyin. Dosya adları ve semboller de özel bilgi içerebilir.
 
-Karar sorusu — Bilgisayar kapalıyken diğer ajan yalnızca görev durumunu mu görmeli, yoksa temizlenmiş teknik özeti de okuyabilmeli mi? Seçimi ana belgede K01 altında kaydet.
+**EN** Start offline. Review outgoing project records before syncing. File names and symbols can also reveal confidential information.
 
-## 2. Yerel prototip • Geliştirme başladığında
+| Veri / Data | Yerel kullanım | Hub policy |
+| --- | --- | --- |
+| Kaynak gövdeleri, konuşmalar / Source bodies, chats | Yerelde tutun. Hub’a göndermeyin. | Keep local. Exclude from sync. |
+| Proje takma adı, görev, test / Alias, task, test | Proje izniyle paylaşın. | Sync only with project approval. |
+| Kod grafı, teknik özet / Code graph, brief | Önce içeriği ve yolları denetleyin. | Inspect content and paths before sharing. |
+| Parola, anahtar, kişisel veri / Passwords, keys, personal data | Hafıza kaydına eklemeyin. | Exclude from memory and sync. |
 
-1. Önce iki hayalî proje için proje kimliği, dal, kaynak sürümü, olay kimliği, test ve sonraki adım alanlarını tanımla.
-2. Python ve SQLite ile yerel kayıt, arama ve iş devri işlevlerini dene. Bu bir prototip önerisidir. Ortak sunucunun veritabanı kararı ayrıdır.
-3. Aynı olayın ikinci gönderimini, eski commit uyarısını ve proje izolasyonunu test et. Yerel model olmadan temel akışı doğrula.
-4. Gerekiyorsa Ollama ile özetlemeyi ekle. Ham kayıt ve kısa özetle aynı görevi tekrarla. Süreyi, token tüketimini ve test başarısını karşılaştır.
-5. Daha sonra kod ilişkilerini yerelde çıkar. Sadece bilinen ilişkileri kaynaklarıyla göster. Eksik ilişkiyi tahmin diye işaretle.
+## 02 · Yerel doğrulama / Local checks
 
-## 3. Hibrit aşama • Ayrı karardan sonra
+**TR** İki örnek proje ile başlayın. Dal, sürüm, olay kimliği, test sonucu ve sonraki adımı kaydedin. Ağ kapalıyken devri okuyun. Aynı olayın iki kayıt oluşturmadığını ve eski bir sürümün güncel görünmediğini doğrulayın.
 
-VPS için MCP ve PostgreSQL öneriliyor. Yerel istemci izinli verileri kuyruğa alır. Çevrimdışı birikim tekrar gönderildiğinde kopya kayıt oluşmamalı. Sunucu son eşitleme zamanını göstermeli.
+**EN** Start with two sample projects. Record the branch, revision, event ID, test result and next step. Read the handoff offline. Check that replaying an event leaves a single record and that stale revisions are flagged.
 
-Hermes isteğe bağlı koordinatör adayıdır. İlk rolü yalnızca izinli görev durumlarını ve kuyruk gecikmesini okumak olabilir. Hermes kapalıyken kaydetme, arama ve devir çalışmalı. Bildirim, kayıt düzenleme ve GitHub yazma yetkileri ayrı değerlendirilir.
+~~~bash
+python -m corememory selftest
+python tools/kontrol.py
+python -m pytest
+~~~
 
-RAM ve disk artışını pilot ölçümlerinden sonra değerlendir. Bir hafta boyunca yoğun saatlerde kullanılabilir RAM, takas kullanımı, disk büyümesi, kuyruk süresi ve mevcut servis gecikmelerini izle. Yedekler dahil 90 günlük disk ihtiyacını hesapla. Şimdilik yükseltme kararı yok.
+## 03 · Hub ve yedekleme / Hub and backups
+
+**TR** Yerel SQLite veritabanı tek başına çalışır. Ekibiniz için HTTPS üzerinden bir Hub bağlayabilirsiniz. Önce salt okunur erişimi doğrulayın. Eşitleme kuyruğunu, disk kullanımını ve yedeklerin geri yüklenmesini izleyin. Geri yüklemeyi geçici ortamda deneyin.
+
+**EN** The local SQLite database works independently. Teams can connect a Hub over HTTPS. Verify read-only access first. Monitor the sync queue, disk usage and backup recoverability. Run restore drills in an isolated environment.
+
+~~~bash
+python -m corememory outbox
+python tools/backup_restore.py drill --db data/corememory.db --backup-dir data/backups
+~~~
+
+[Dağıtım şablonları / Deployment templates](../deploy/) · [Kararlar / Decisions](../COREMEMORY.md)
