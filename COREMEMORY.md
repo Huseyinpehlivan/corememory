@@ -24,15 +24,15 @@ Antigravity, ChatGPT, Codex, Claude Code, Hermes ve projede görev alan diğer a
 
 | Alan | Son kayıt |
 |---|---|
-| Tarih ve ajan | 02.01.2027 · Claude Code |
+| Tarih ve ajan | 02.01.2027 · Antigravity |
 | Çalışma alanı | `C:\KODLAMA-KÜTÜPHANE\COREMEMORY` (`main`) · Belge 2.7. |
-| Tamamlanan | Kod grafı 1. paket: 1) Tree-sitter ile PHP sembol, çağıran, `include` ve SQL tablo çıkarımı; 2) `unsupported_language` uyarısı; 3) yalnızca yerelde `include_body` + `max_tokens`; 4) `.gitignore` desteği ve klasör eleme. Ayrıca artımlı indekslemede değişen dosyanın çağıranlarının kaybolması düzeltildi. |
-| Değişen dosyalar | Yeni: `src/corememory/php_extractor.py`, `file_discovery.py`, `local_body.py`, `tests/test_php_graph.py`. Değişen: `graph_indexer.py`, `store.py`, `scrubber.py`, `mcp_server.py`, `cli.py`, `pyproject.toml`, `README.md`, `COREMEMORY.md` |
-| Doğrulama | `python -m pytest` (65/65: eski 14, yeni 51), `python tools/kontrol.py` ve `git diff --check` geçti. Bağımsız kod incelemesinin 11 bulgusundan 10'u pakette, Hub bulgusu ayrı commit'te düzeltildi. Hub ve kota commit'leri bağımsız incelemeden geçmedi. 454 dosyalık gerçek bir PHP projesi 10,7 sn'de indekslendi. |
-| Engel | Gerçek ödeme sonrası webhook/otomatik aktivasyon henüz canlı ödeme ile doğrulanmadı; ödeme onayı sonrası `renew` komutu elle veya doğrulanmış kanaldan çalıştırılır. |
-| Açık iş | İlk gönüllü pilotta devre kadar geçen süreyi (`pilot-metrics`), tekrar kullanımı ve ödeme isteğini ölçmek; istenirse `C:\aksa` üzerinde `corememory attach C:\aksa` çalıştırmak. Kod grafı: Hub, tam iskelet anlık görüntüsünde projenin eski graf düğümlerini ve kenarlarını yenisiyle değiştirir; devir, karar, hata, görev ve güvenlik kayıtlarına dokunmaz. Bu yüzden adı değişen bir metoda bağlı eski güvenlik kuralı Hub'da yeni metoda taşınmaz. Son gönderen kazanır: eski bir kopyadan gönderim grafı geriye alır. Kiracı düğüm kotası, yeniden gönderilen projenin eski graf düğümlerini toplamdan düşer. Eşitleme tek yönlüdür: bilgisayardan Hub'a gider, Hub'daki kayıt bilgisayara inmez. |
-| Eşitleme | `feat/php-graph-paket1`, `main` ile birleştirildi ve GitHub'a gönderildi. VPS'teki Hub'ın bu sürümü çalıştırdığı doğrulanmadı. |
-| İlk sonraki adım | VPS'teki Hub'ın güncel `main` ile çalıştığını doğrula, sonra projeleri `brain_sync` ile bir kez gönder. Ardından iki yönlü eşitlemeyi ayrı dalda tasarla. |
+| Tamamlanan | `/brain/` web arayüzü (`tools/brain_web.py`) sıfır CDN kısıtını koruyarak Graphiti tarzı modern, müşteri sunumuna uygun tasarıma yükseltildi: yüzen cam efektli üst komut çubuğu, canlı arama açılır listesi (`/` veya `Ctrl+K`), kavisli Bezier kenarlar + yön okları + odak kenar etiketleri (`CALLS`, `READS_TABLE`, `GOVERNS` vb.) + akan sinyal noktası, düğüm parlama/etki alanı spot ışığı, sağda 2 sekmeli denetçi (Zaman Çizelgesi + Katmanlar & İlişkiler), kopyalanabilir `file:Lstart-Lend` dilimi ve anlık `TR/EN` dil anahtarı eklendi. |
+| Değişen dosyalar | `tools/brain_web.py`, `COREMEMORY.md` |
+| Doğrulama | `python -m pytest -q` (66/66 geçti), `python tools/kontrol.py` ve `git diff --check` geçti. |
+| Engel | Canlı VPS üzerindeki `/brain/` çıktısının güncellenmesi için `origin/main` push sonrası VPS üzerinde `git pull` + `corememory-brain-web.service` tetiklenmelidir. |
+| Açık iş | İlk gönüllü pilotta devre kadar geçen süreyi (`pilot-metrics`), tekrar kullanımı ve ödeme isteğini ölçmek; istenirse `C:\aksa` üzerinde `corememory attach C:\aksa` çalıştırmak. |
+| Eşitleme | Değişiklikler yerelde (`C:\KODLAMA-KÜTÜPHANE\COREMEMORY`) hazır; `git push origin main` ve VPS'te `tools/brain_web.py` yeniden çalıştırılması bekleniyor. |
+| İlk sonraki adım | Değişiklikleri `origin/main`'e gönderip VPS'te `corememory-brain-web.service` çalıştırarak `https://memory.pehlivancore.com/brain/` ekranını güncelle. |
 
 ### Şifreli teslim (isteğe bağlı)
 
