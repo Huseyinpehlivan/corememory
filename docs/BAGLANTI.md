@@ -36,9 +36,17 @@ command = "/path/to/venv/bin/python"
 args = ["-m", "corememory", "--db", "/path/to/data/corememory.db", "mcp"]
 ~~~
 
-**TR** Mevcut sunucularınızı koruyun. İstemciyi yeniden açın ve örnek proje için son devri isteyin. Boş sonuç alırsanız veritabanı yolunu ve proje kimliğini karşılaştırın.
+**TR** Mevcut sunucularınızı koruyun. İstemciyi yeniden açın ve örnek proje için son devri isteyin. Boş sonuç alırsanız veritabanı yolunu ve proje kimliğini karşılaştırın. Var olan bir projeyi tek komutta indekslemek ve `CLAUDE.md` / `AGENTS.md` talimatını eklemek için:
 
-**EN** Preserve existing server entries. Reopen the client and request the last handoff for your sample project. If nothing appears, compare the database path and project ID.
+~~~bash
+python -m corememory attach /path/to/project
+~~~
+
+**EN** Preserve existing server entries. Reopen the client and request the last handoff for your sample project. If nothing appears, compare the database path and project ID. To index an existing repository and append the CoreMemory instruction block to `CLAUDE.md` / `AGENTS.md` in one step:
+
+~~~bash
+python -m corememory attach /path/to/project
+~~~
 
 ## 02 · Kendi sunucunuz / Self-hosted Hub
 

@@ -25,14 +25,14 @@ Antigravity, ChatGPT, Codex, Claude Code, Hermes ve projede görev alan diğer a
 | Alan | Son kayıt |
 |---|---|
 | Tarih ve ajan | 02.01.2027 · Antigravity |
-| Çalışma alanı | `C:\KODLAMA-KÜTÜPHANE\COREMEMORY` (`main`) · Belge 2.5. |
-| Tamamlanan | 1) `tools/tenant_admin.py` içine `--days`/`--expires-at`/`--billing-status`, `renew`, `check-expiry` (`--apply`/`--warn-hours`) ve `pilot-metrics` eklendi; 2) Saatlik otomatik askıya alma için `corememory-tenant-expiry.service`/`.timer` kuruldu; 3) `AGENTS.md` tüm ajanlar için (`Antigravity`, `Claude Code`, `Codex`, `ChatGPT`, `Hermes`) üçlü bellek eşitleme kuralıyla (`COREMEMORY.md` + `CoreMemory Hub` + `origin/main`) güncellendi; 4) VPS'in GitHub'dan 5 dakikada bir güvenli `ff-only` çekmesi için `tools/vps_git_sync.py` ve `corememory-git-sync.service`/`.timer` eklendi. |
-| Değişen dosyalar | `AGENTS.md`, `tools/vps_git_sync.py`, `deploy/systemd/corememory-git-sync.service`, `deploy/systemd/corememory-git-sync.timer`, `tests/test_vps_git_sync.py`, `docs/HERMES_OPERASYON.md`, `COREMEMORY.md` |
-| Doğrulama | `PYTHONPATH=src python -m pytest -q` (10/10), `python tools/kontrol.py` ve `git diff --check` geçti. |
+| Çalışma alanı | `C:\KODLAMA-KÜTÜPHANE\COREMEMORY` (`main`) · Belge 2.6. |
+| Tamamlanan | 1) Var olan projeleri tek komutta bağlamak için `src/corememory/attach.py` ve `corememory attach [path]` alt komutu eklendi (`index_project` + `CLAUDE.md`/`AGENTS.md`/`.cursorrules` idempotent işaretçi ekleme + opsiyonel Hub `sync-push`); 2) `docs/BAGLANTI.md` ve `tests/test_attach.py` eklendi. |
+| Değişen dosyalar | `src/corememory/attach.py`, `src/corememory/cli.py`, `docs/BAGLANTI.md`, `tests/test_attach.py`, `COREMEMORY.md` |
+| Doğrulama | `PYTHONPATH=src python -m pytest -q` (14/14), `python tools/kontrol.py` ve `git diff --check` geçti. |
 | Engel | Gerçek ödeme sonrası webhook/otomatik aktivasyon henüz canlı ödeme ile doğrulanmadı; ödeme onayı sonrası `renew` komutu elle veya doğrulanmış kanaldan çalıştırılır. |
-| Açık iş | İlk gönüllü pilotta devre kadar geçen süreyi (`pilot-metrics`), tekrar kullanımı ve ödeme isteğini ölçmek. |
-| Eşitleme | Monster PC (`main`), GitHub (`origin/main`) ve VPS (`/home/hermes/agent-work/corememory`) `94cad26` üzerinde eşitlendi. |
-| İlk sonraki adım | İlk pilot/müşteri talebinde [docs/HERMES_OPERASYON.md](docs/HERMES_OPERASYON.md) akışıyla kapsamı ve açık anahtar parmak izlerini doğrulayıp alanı aç. |
+| Açık iş | İlk gönüllü pilotta devre kadar geçen süreyi (`pilot-metrics`), tekrar kullanımı ve ödeme isteğini ölçmek; istenirse `C:\aksa` üzerinde `corememory attach C:\aksa` çalıştırmak. |
+| Eşitleme | Monster PC (`main`) üzerinde hazır (commit + push bekleniyor). |
+| İlk sonraki adım | Kullanıcı onaylarsa `corememory attach C:\aksa` çalıştırıp değişikliği `origin/main` ile eşitle; ardından ilk pilot/müşteri talebinde [docs/HERMES_OPERASYON.md](docs/HERMES_OPERASYON.md) akışıyla devam et. |
 
 ### Şifreli teslim (isteğe bağlı)
 
@@ -240,6 +240,7 @@ Her görüşmede kararı, gerekçeyi ve tarihi ekle. Üstteki aşama ile sırada
 | 02.01.2027 | Codex ve Hermes | Belge 2.4 · Ürün sayfası, video ve gönüllü pilot bağlantısı yayımlandı. | İlk gönüllü ile devir süresini ölç. |
 | 02.01.2027 | Antigravity + Hermes | Belge 2.5 · `tenant_admin.py` içine süre/yenileme/otomatik askıya alma (`check-expiry`, `renew`, `pilot-metrics`), saatlik `systemd` timer ve `docs/HERMES_OPERASYON.md` eklendi; Hermes VPS'te `94cad26` çekip `corememory-tenant-expiry.timer`'ı (`ExecMainStatus=0`) ve izole `/tmp` provasını doğruladı (`pytest` 9/9, `healthz` 200). | İlk pilot/müşteri talebinde alanı aç ve `pilot-metrics` ölç. |
 | 02.01.2027 | Antigravity | Belge 2.5+ · Tüm ajanlar (`AGENTS.md`) için `COREMEMORY.md` + CoreMemory Hub + Git üçlü eşitleme kuralı ve VPS 5 dk `corememory-git-sync.timer` (`tools/vps_git_sync.py`) eklendi (`pytest` 10/10). | VPS'te `git pull` + `corememory-git-sync.timer` başlat. |
+| 02.01.2027 | Antigravity | Belge 2.6 · Var olan projeleri tek komutta bağlamak için `corememory attach [path]` (`src/corememory/attach.py`) eklendi (`pytest` 14/14, `kontrol.py` geçti). | `corememory attach` ile var olan projeyi (`C:\aksa` vb.) bağla ve `origin/main`'e push et. |
 
 **Yeni sohbet için devam komutu**
 

@@ -39,6 +39,7 @@ DEFAULT_IGNORED_DIRS: frozenset[str] = frozenset(
         ".next",
         "dist",
         "build",
+        "graphify-out",
         "coverage",
         "data",
         "backups",

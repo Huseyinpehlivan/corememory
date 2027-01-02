@@ -13,6 +13,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
+from .attach import attach_project
 from .graph_indexer import GraphIndexer
 from .hub_server import create_hub_server
 from .mcp_server import create_mcp_server, default_db_path
@@ -52,6 +53,21 @@ def build_parser() -> argparse.ArgumentParser:
     p_idx.add_argument("project_id")
     p_idx.add_argument("path")
     p_idx.add_argument("--force", action="store_true")
+    p_idx.add_argument("--ignore", action="append", default=[])
+
+    p_attach = sub.add_parser(
+        "attach",
+        help="Onboard an existing project in one step (index + AI instruction files + optional Hub sync)",
+    )
+    p_attach.add_argument("path", nargs="?", default=".")
+    p_attach.add_argument("--project-id", default="")
+    p_attach.add_argument("--target", action="append", default=[])
+    p_attach.add_argument("--ignore", action="append", default=[])
+    p_attach.add_argument("--no-docs", action="store_true")
+    p_attach.add_argument("--no-sync", action="store_true")
+    p_attach.add_argument("--force", action="store_true")
+    p_attach.add_argument("--url", default="")
+    p_attach.add_argument("--token", default="")
 
     p_brief = sub.add_parser("brief", help="Fetch compact session handoff brief and security alerts")
     p_brief.add_argument("project_id")
@@ -218,7 +234,26 @@ def main(argv: list[str] | None = None) -> int:
 
     with BrainStore(db_path) as store:
         if args.command == "index":
-            res = GraphIndexer(store).index_project(args.project_id, args.path, force=args.force)
+            res = GraphIndexer(store).index_project(
+                args.project_id,
+                args.path,
+                force=args.force,
+                ignored_dirs=set(args.ignore) if args.ignore else None,
+            )
+            _print_json(res)
+        elif args.command == "attach":
+            res = attach_project(
+                store,
+                args.path,
+                project_id=args.project_id,
+                targets=args.target or None,
+                write_docs=not args.no_docs,
+                sync_hub=not args.no_sync,
+                force_index=args.force,
+                ignored_dirs=set(args.ignore) if args.ignore else None,
+                hub_url=args.url,
+                token=args.token,
+            )
             _print_json(res)
         elif args.command == "brief":
             _print_json(
