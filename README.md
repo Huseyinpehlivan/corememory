@@ -2,8 +2,12 @@
 
 # CoreMemory
 
-**Kodlama ajanları için ortak proje hafızası**  
-**Shared project memory for coding agents**
+**Yeni oturumda projeyi baştan anlatmadan kaldığınız yerden devam edin.**  
+**Pick up where you left off without explaining your project all over again.**
+
+Kodlama ajanları için ortak proje hafızası · Shared project memory for AI coding agents
+
+[**Devir örneğini deneyin · Try a handoff**](docs/DENEME.md)
 
 [![CoreMemory CI](https://github.com/Huseyinpehlivan/corememory/actions/workflows/ci.yml/badge.svg)](https://github.com/Huseyinpehlivan/corememory/actions/workflows/ci.yml) · [Python 3.11+](pyproject.toml) · [MIT](LICENSE) · [Pehlivan Core](https://pehlivancore.com)
 
@@ -15,7 +19,15 @@
 
 ## Türkçe
 
-Bir ajan arama işlevini düzeltir, ancak boş sorgu testini yazmadan oturumu kapatır. CoreMemory görevi, ilgili kodu ve test durumunu aynı proje ve sürümle ilişkilendirir. Yeni ajan hangi testin eksik olduğunu ve o günden beri kodun değişip değişmediğini görebilir.
+### Neden CoreMemory’yi seçmeliyim?
+
+Dün arama hatasını düzelttiniz. Bugün başka bir ajanla çalışıyorsunuz. Sohbet geçmişinde “arama düzeldi” yazıyor. Peki kullanıcı arama kutusunu boş bırakırsa ne olur?
+
+CoreMemory’de önceki ajanın kaydettiği devir notunu ilgili kod ve sürümle birlikte görebilirsiniz.
+
+> **Normal arama testi geçti. Boş sorgu henüz denenmedi.** Sıradaki adım, boş sorgu için bir test yazmak.
+
+Böylece yeni ajana doğrudan “Son kontrolden beri arama işlevi değişti mi? Eksik testi yaz.” diyebilirsiniz.
 
 | Soru | CoreMemory ne gösterir? |
 | --- | --- |
@@ -25,13 +37,25 @@ Bir ajan arama işlevini düzeltir, ancak boş sorgu testini yazmadan oturumu ka
 
 Yerel SQLite veritabanıyla çevrimdışı başlayın. Kod grafını çıkarırken bir dil modeline istek gönderilmez. Ekibiniz için HTTPS üzerinden bir Hub bağlayabilirsiniz. Eşitlemeden önce kayıtları inceleyin.
 
-[İlk deneme](docs/DENEME.md) · [Ajan bağlantıları](docs/BAGLANTI.md) · [Veri sınırları](docs/PLAN.md) · [Yönetilen hizmet](#pricing)
+**Proje notlarım zaten var. Ne kazanırım?** Notlar kararın nedenini açıklar. CoreMemory, o kararla ilgili kodu, testleri ve kontrol edilen sürümü birlikte bulmanıza yardımcı olur. Özellikle sık sık ajan, cihaz veya proje değiştiriyorsanız bu bağlantılar işe yarar.
+
+**Ücretli plana ihtiyacım var mı?** Tek bilgisayarda ücretsiz başlayabilirsiniz. Ekibiniz aynı kayıtlara farklı cihazlardan erişmek istiyorsa Hub’ı kendiniz kurabilir veya barındırma ve günlük yedeklemeyi Pehlivan Core’a bırakabilirsiniz.
+
+[Devir örneğini deneyin](docs/DENEME.md) · [Ajan bağlantıları](docs/BAGLANTI.md) · [Veri sınırları](docs/PLAN.md) · [Yönetilen hizmet](#pricing)
 
 <a id="en"></a>
 
 ## English
 
-One agent fixes search but ends the session before writing the empty-query test. CoreMemory links the task, the relevant code and the test status to a project and revision. The next agent can see which test is missing and whether the code has changed since the handoff.
+### Why choose CoreMemory?
+
+Yesterday you fixed a search bug. Today you switch coding agents. The chat says “search fixed.” What happens if someone leaves the search box empty?
+
+CoreMemory lets you see the previous agent’s saved handoff alongside the relevant code and revision.
+
+> **Regular search passed. Empty queries are still untested.** Next step — write a test for an empty query.
+
+You can start the new session by asking, “Has the search function changed since the last check? Write the missing test.”
 
 | Question | What CoreMemory shows |
 | --- | --- |
@@ -41,7 +65,11 @@ One agent fixes search but ends the session before writing the empty-query test.
 
 Start offline with local SQLite. Building the code graph requires no language model calls. Connect an optional Hub over HTTPS for team access. Review outgoing records before you sync.
 
-[First exercise](docs/DENEME.md) · [Agent connections](docs/BAGLANTI.md) · [Data boundaries](docs/PLAN.md) · [Managed hosting](#pricing)
+**I already keep project notes. What do I gain?** Notes explain why you made a decision. CoreMemory helps you find the related code, tests and revision you checked. Those connections are especially useful when you switch agents, devices or projects frequently.
+
+**Do I need a paid plan?** You can start for free on one computer. If your team needs shared records across devices, host the Hub yourself or let Pehlivan Core handle hosting and daily backups.
+
+[Try the handoff exercise](docs/DENEME.md) · [Agent connections](docs/BAGLANTI.md) · [Data boundaries](docs/PLAN.md) · [Managed hosting](#pricing)
 
 <a id="savings"></a>
 
