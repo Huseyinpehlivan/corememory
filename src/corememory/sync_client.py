@@ -176,6 +176,9 @@ class HybridSyncClient:
 
         if project_id:
             projects_seen.add(project_id)
+        elif include_skeleton:
+            for prow in store.conn.execute("SELECT project_id FROM projects").fetchall():
+                projects_seen.add(prow["project_id"])
 
         if include_skeleton:
             for pid in sorted(projects_seen):

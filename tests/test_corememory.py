@@ -192,6 +192,10 @@ def test_treesitter_graph_blast_radius_and_security_delta(tmp_path: Path) -> Non
         stats1 = indexer.index_project("ikas-demo", proj_dir)
         assert stats1["files_indexed"] == 4
         assert stats1["symbols_indexed"] >= 4
+        proj_row = store.conn.execute(
+            "SELECT last_indexed_commit FROM projects WHERE project_id = 'ikas-demo'"
+        ).fetchone()
+        assert proj_row["last_indexed_commit"].startswith("tree-")
 
         # Second run without file changes skips all 4 files (0 ms incremental behavior)
         stats2 = indexer.index_project("ikas-demo", proj_dir)
@@ -311,9 +315,27 @@ def test_concurrent_work_leases_and_cli_mcp(tmp_path: Path) -> None:
     rc = cli_main(["--db", str(db_file), "about"])
     assert rc == 0
 
-    # MCP server instantiation check
-    mcp_srv = create_mcp_server(db_file)
-    assert mcp_srv is not None
+    # Static Brain Web exporter check (zero external dependencies)
+    import subprocess
+    import sys
+
+    web_out = tmp_path / "brain_web" / "index.html"
+    repo_root = Path(__file__).resolve().parents[1]
+    proc = subprocess.run(
+        [sys.executable, str(repo_root / "tools" / "brain_web.py"), "--db", str(db_file), "--out", str(web_out)],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    assert '"status": "written"' in proc.stdout
+    assert "Yazılım Beyni Grafı" in web_out.read_text(encoding="utf-8")
+
+    # MCP server instantiation check (gracefully skipped on minimal zero-dep Hub venvs)
+    import importlib.util
+
+    if importlib.util.find_spec("mcp") is not None:
+        mcp_srv = create_mcp_server(db_file)
+        assert mcp_srv is not None
 
 
 def test_hybrid_vps_hub_sync_rbac_and_github_webhook(tmp_path: Path) -> None:

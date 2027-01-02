@@ -1,0 +1,11 @@
+[Unit]
+Description=CoreMemory Brain graph static export (memory.pehlivancore.com/brain/)
+After=network.target
+
+[Service]
+Type=oneshot
+User=hermes
+Group=www-data
+WorkingDirectory=/home/hermes/agent-work/corememory
+ExecStart=/usr/bin/python3 /home/hermes/agent-work/corememory/tools/brain_web.py --db /home/hermes/agent-work/corememory/data/corememory.db --out /home/hermes/agent-work/corememory/data/brain/index.html
+ExecStartPost=/usr/bin/install -o hermes -g www-data -m 640 /home/hermes/agent-work/corememory/data/brain/index.html /var/www/corememory-brain/index.html

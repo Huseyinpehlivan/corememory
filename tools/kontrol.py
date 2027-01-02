@@ -22,6 +22,9 @@ files = [
     ".agents/rules/corememory.md",
     "docs/PLAN.md",
     "docs/DENEME.md",
+    "docs/BAGLANTI.md",
+    "tools/brain_web.py",
+    "tools/brain_password.sh",
     "src/corememory/__init__.py",
     "src/corememory/store.py",
     "src/corememory/graph_indexer.py",
@@ -29,6 +32,8 @@ files = [
     "src/corememory/hub_server.py",
     "src/corememory/sync_client.py",
     "deploy/systemd/corememory.service",
+    "deploy/systemd/corememory-brain-web.service",
+    "deploy/systemd/corememory-brain-web.timer",
     "deploy/nginx/memory.pehlivancore.com.conf",
     "deploy/docker-compose.yml",
 ]

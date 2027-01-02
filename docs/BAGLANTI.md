@@ -54,3 +54,11 @@ ChatGPT yerel diske erişemediği için doğrudan canlı HTTPS sunucusuna (`http
 ## 5. Hermes (VPS & Telegram)
 - VPS üzerinde `/home/hermes/agent-work/corememory` altında doğrudan çalışır.
 - Gözlem ve Telegram durum sorgularında salt okunur `hermes-observer` kimliğini, sunucu görev devirlerinde `hermes-worker` kimliğini kullanır.
+
+## 6. Görsel Yazılım Beyni Grafı (`https://memory.pehlivancore.com/brain/`)
+- `tools/brain_web.py` aracı Hub SQLite veritabanını salt okunur modda açarak sıfır harici bağımlılıklı, tek dosyalık interaktif 3 sütunlu HTML beyin haritası üretir (`corememory-brain-web.timer` ile 15 dakikada bir yenilenir).
+- Sayfa Nginx HTTP Basic Auth (`auth_basic`, `Cache-Control: no-store`, `X-Robots-Tag: noindex, nofollow`) arkasında korunur.
+- Parolayı komut satırı geçmişine sızdırmadan yenilemek için VPS üzerinde:
+  ```bash
+  cd /home/hermes/agent-work/corememory && bash tools/brain_password.sh
+  ```

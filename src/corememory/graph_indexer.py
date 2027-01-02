@@ -420,7 +420,10 @@ def _extract_lightweight(rel_path: str, lang: str, source_bytes: bytes) -> Extra
                 )
     else:
         for idx, line in enumerate(lines, start=1):
-            m = re.match(r"^\s*(?:public\s+|private\s+|protected\s+|async\s+)?(?:function|func|class)\s+([A-Za-z_][A-Za-z0-9_]*)", line)
+            m = re.match(
+                r"^\s*(?:export\s+(?:default\s+)?)?(?:public\s+|private\s+|protected\s+|async\s+)?(?:function|func|class)\s+([A-Za-z_][A-Za-z0-9_]*)",
+                line,
+            )
             if m:
                 sname = m.group(1)
                 ef.symbols.append(
@@ -438,19 +441,35 @@ def _extract_lightweight(rel_path: str, lang: str, source_bytes: bytes) -> Extra
 
 
 def detect_git_head(project_root: Path) -> str:
-    """Return short HEAD commit SHA if `project_root` is inside a Git repository."""
+    """Return short HEAD commit SHA if `project_root` (or single child repo) is inside Git."""
+    def _rev_parse(target: Path) -> str:
+        try:
+            proc = subprocess.run(
+                ["git", "rev-parse", "--short", "HEAD"],
+                cwd=str(target),
+                capture_output=True,
+                text=True,
+                timeout=3,
+                check=False,
+            )
+            if proc.returncode == 0:
+                return proc.stdout.strip()
+        except Exception:
+            pass
+        return ""
+
+    direct = _rev_parse(project_root)
+    if direct:
+        return direct
     try:
-        proc = subprocess.run(
-            ["git", "rev-parse", "--short", "HEAD"],
-            cwd=str(project_root),
-            capture_output=True,
-            text=True,
-            timeout=3,
-            check=False,
-        )
-        if proc.returncode == 0:
-            return proc.stdout.strip()
-    except Exception:
+        git_children = [
+            child
+            for child in sorted(project_root.iterdir())
+            if child.is_dir() and not child.name.startswith(".") and (child / ".git").exists()
+        ]
+        if len(git_children) == 1:
+            return _rev_parse(git_children[0])
+    except OSError:
         pass
     return ""
 
@@ -518,6 +537,7 @@ class GraphIndexer:
         existing_hashes = {r["rel_path"]: r["content_hash"] for r in existing_rows}
 
         seen_paths: set[str] = set()
+        tree_hashes: dict[str, str] = {}
         extracted_files: list[ExtractedFile] = []
         skipped_unchanged = 0
 
@@ -533,12 +553,22 @@ class GraphIndexer:
                     raw_hash = _sha256_bytes(fpath.read_bytes())
                 except OSError:
                     continue
+                tree_hashes[rel] = raw_hash
                 if not force and existing_hashes.get(rel) == raw_hash:
                     skipped_unchanged += 1
                     continue
                 parsed = self.parse_file(root, fpath)
                 if parsed is not None:
                     extracted_files.append(parsed)
+
+        if not commit_sha and tree_hashes:
+            manifest = "\n".join(f"{rel}:{tree_hashes[rel]}" for rel in sorted(tree_hashes))
+            commit_sha = "tree-" + _sha256_bytes(manifest.encode("utf-8"))[:7]
+            self.store.ensure_project(
+                project_id,
+                display_name=project_id,
+                last_indexed_commit=commit_sha,
+            )
 
         # Prune deleted files
         deleted_paths = set(existing_hashes.keys()) - seen_paths

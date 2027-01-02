@@ -1,13 +1,13 @@
 # CoreMemory | Proje ve karar takibi
 
-**2 Ocak 2027 · Belge 1.6 · Hüseyin Pehlivan · Pehlivan Core**
+**2 Ocak 2027 · Belge 1.7 · Hüseyin Pehlivan · Pehlivan Core**
 
 | Başlık | Güncel durum |
 |---|---|
-| Aşama | 04 — Aktif Üretimde (8 proje `https://memory.pehlivancore.com` üzerinde canlı; Antigravity + Claude Code MCP bağlı; ChatGPT `/openapi.json` hazır) |
-| Kesin karar | Hibrit, firma bağımsız 3 sütunlu yazılım beyni + MIT açık kaynak GitHub deposu (`D01`–`D10`) |
-| Kurulum | Monster PC (`Antigravity` + `Claude Code` MCP + `.env`) ve Hermes VPS Hub (`127.0.0.1:3015`, `~13,2 MB` RAM, `0 B` swap) 8 projeyle senkron çalışıyor. |
-| Sıradaki konu | Yeni sohbette Hermes ile kota arasında yapılan ek çalışmaları senkronize etmek ve VPS'te `git pull` + restart ile `/openapi.json` uç noktasını canlıya açmak |
+| Aşama | 04 — Aktif Üretimde (8 proje commit/tree referanslarıyla `https://memory.pehlivancore.com` ve `/brain/` üzerinde canlı; Antigravity + Claude Code MCP + ChatGPT `/openapi.json` hazır) |
+| Kesin karar | Hibrit, firma bağımsız 3 sütunlu yazılım beyni + MIT açık kaynak GitHub deposu (`D01`–`D12`) |
+| Kurulum | Monster PC (`Antigravity` + `Claude Code` MCP + `.env`) ve Hermes VPS Hub (`127.0.0.1:3015`, `~13–26 MB` RAM, `0 B` swap, `corememory-brain-web.timer` 15 dk) 8 projeyle senkron çalışıyor. |
+| Sıradaki konu | Günlük proje geliştirmelerinde token tasarrufu ölçümlerini (`Aşama 04`) biriktirmek ve VPS SQLite yedeğinin ayrı ortamda geri yükleme tatbikatını yapmak |
 | Takip | Bu dosya bağımsız tutulur. Agent Head Office ayrı bir projedir. |
 
 ## Tüm ajanlar için çalışma ve devir talimatı
@@ -18,15 +18,15 @@ Antigravity, ChatGPT, Codex, Claude Code, Hermes ve projede görev alan diğer a
 
 | Alan | Son kayıt |
 |---|---|
-| Tarih ve ajan | 02.01.2027 · Antigravity |
-| Çalışma alanı | `C:\KODLAMA-KÜTÜPHANE\COREMEMORY` · Yerel Git (`main`) + Antigravity & Claude Code MCP aktif. |
-| Tamamlanan | 1) Aktif 8 projenin tamamı (`corememory`, `agent-head-office`, `ikas-yapay-zeka`, `ikas-seo`, `aritk-sanal-ofis`, `php-worktime`, `christmas-tree`, `chemist-newyear`) 0-token `Tree-sitter` ile indekslenip `https://memory.pehlivancore.com`'a eşitlendi; 2) `Claude Code` (`~/.claude.json`) MCP kaydı ve global otomatik `CoreMemory` kuralları eklendi; 3) ChatGPT Custom GPT Actions için `/openapi.json`, `/api/v1/projects`, `/api/v1/record/{project_id}` ve `docs/BAGLANTI.md` tamamlandı. |
-| Değişen dosyalar | `COREMEMORY.md`, `src/corememory/hub_server.py`, `tests/test_corememory.py`, `docs/BAGLANTI.md` |
-| Doğrulama | `PYTHONPATH=src python -m pytest -q` (6/6, OpenAPI 3.1.0 + `/api/v1/projects` + `/api/v1/record` dahil), `python tools/kontrol.py`, `git diff --check` ve 8 projenin canlı HTTPS `remote-brief` okuması geçti. |
-| Engel | Yok. Not: 01.01.2027 akşamı Antigravity kotası dolduğunda Hüseyin Hermes ile çalışmaya devam etti (`origin/main` üzerinde çakışan commit yok). |
-| Açık iş | 1) Yeni sohbette Hüseyin'in Hermes ile kota arasında yaptığı çalışmaları öğrenip varsa `COREMEMORY.md` veya ilgili proje devirlerine birleştirmek; 2) Hermes'e VPS üzerinde `git pull && sudo systemctl restart corememory.service` yaptırarak `/openapi.json` uç noktasını canlıda aktif etmek. |
-| Eşitleme | Monster PC (`main`), GitHub (`origin/main`) ve `https://memory.pehlivancore.com` (8 proje verisi) eşitlendi; yalnızca yeni `/openapi.json` kodu VPS'te `git pull` + servis restart bekliyor. |
-| İlk sonraki adım | Yeni sohbette `COREMEMORY.md` ve `brain_brief("corememory")` okunacak, Hüseyin'den Hermes ile yapılan ara adımların özeti alınıp VPS `git pull` + restart tamamlanacak. |
+| Tarih ve ajan | 02.01.2027 · Antigravity + Hermes |
+| Çalışma alanı | `C:\KODLAMA-KÜTÜPHANE\COREMEMORY` (`main`) ⇄ `/home/hermes/agent-work/corememory` (`memory.pehlivancore.com`) |
+| Tamamlanan | 1) Hermes'in kota arasında VPS'te yazdığı `tools/brain_web.py`, `tools/brain_password.sh`, `corememory-brain-web.{service,timer}` ve Nginx `/brain/` Basic Auth şablonları SHA-256 doğrulamasıyla ana Git deposuna birleştirildi; 2) `/brain/` sayfasına `"Tüm projeler"` modunda 2.071 düğüm yoğunluğunu sadeleştiren **Özet Mod** takımyıldız yerleşimi ve yan panel karar/devir/kalkan akışı eklendi; 3) 4 projede boş kalan `last_indexed_commit` (`christmas-tree` → `7a08445`, `chemist-newyear` → `3abe5e0`, `ikas-yapay-zeka` → `tree-e356e87`, `ikas-seo` → `tree-645e1f0`) alt Git deposu ve deterministik ağaç özetiyle doldurulup VPS'e eşitlendi; 4) 2. sütun mimari kararları (`D01`, `D06`, `D11`, `D12`) veritabanına (`active_decisions`) işlendi; 5) Sıfır bağımlılıklı VPS `.venv` ortamında `mcp` ve `tree-sitter` olmadan da `pytest` 6/6 geçecek şekilde hafif ayrıştırıcı ve test koruması tamamlandı. |
+| Değişen dosyalar | `COREMEMORY.md`, `tools/brain_web.py`, `tools/brain_password.sh`, `tools/kontrol.py`, `deploy/systemd/corememory-brain-web.service`, `deploy/systemd/corememory-brain-web.timer`, `deploy/nginx/memory.pehlivancore.com.conf`, `docs/BAGLANTI.md`, `src/corememory/graph_indexer.py`, `src/corememory/sync_client.py`, `tests/test_corememory.py` |
+| Doğrulama | Tam ortamda ve `mcp`/`tree_sitter` kapatılmış sıfır bağımlılıklı simülasyonda `PYTHONPATH=src python -m pytest -q` (6/6), `python tools/kontrol.py`, `python -m py_compile tools/brain_web.py`, `bash -n tools/brain_password.sh`, `git diff --check` ve canlı `sync-push` geçti. |
+| Engel | Yok. |
+| Açık iş | 1) Günlük çoklu ajan çalışmalarında `Aşama 04` token tasarrufu ölçümlerini toplamak; 2) Alınan VPS SQLite yedeğini (`data/backups/corememory.db.bak-*`) ayrı bir test konumunda geri yükleyerek felaket kurtarma maddesini doğrulamak. |
+| Eşitleme | Monster PC (`main`), GitHub (`origin/main`) ve `https://memory.pehlivancore.com` (8 proje, `last_indexed_commit`, `active_decisions`, `/openapi.json`, `/brain/`) eşitlendi. |
+| İlk sonraki adım | Aktif projelerde çalışırken oturum başında `brain_brief` ve kod düzenlemeden önce `brain_graph` kullanarak `Aşama 04` A/B token ölçümlerini kaydet. |
 
 ### Her oturum başında
 
@@ -181,6 +181,8 @@ Hüseyin'in belirlediği stratejik hedef doğrultusunda CoreMemory, AI model sa�
 | 01.01.2027 | D08 | MIT Lisansı ve resmi yazar/alan adı kimliği (`Hüseyin Pehlivan — Pehlivan Core`, `pehlivancore.com`, `huseyinpehlivan.com`, `github.com/Huseyinpehlivan`) belirlendi; yerel `Aşama 01` Python/SQLite/Tree-sitter/MCP çekirdeği tamamlandı. |
 | 01.01.2027 | D09 | VPS port ve izolasyon kararı: Mevcut `3010` (`aifeed`) ve `3011` (`ikas-seo`) servisleriyle çakışmamak için CoreMemory Hub `127.0.0.1:3015` (`memory.pehlivancore.com`, `MemoryMax=1536M`) üzerinde ve ayrı okuma/yazma ajan tokenlarıyla (`hermes-observer` salt okunur) çalışacak. |
 | 01.01.2027 | D10 | `K07` yayın kararı kesinleşti: Hüseyin'in onayıyla `https://github.com/Huseyinpehlivan/corememory` MIT lisanslı açık kaynak (`public`) GitHub deposu olarak yayınlandı. |
+| 01.01.2027 | D11 | Görsel Beyin Haritası (`/brain/`) ve çoklu ajan erişimi: VPS üzerinde `tools/brain_web.py` + `corememory-brain-web.timer` (15 dk) ile sıfır harici JS bağımlılıklı tek dosya HTML graf üretilip Nginx HTTP Basic Auth (`no-store`, `noindex`) arkasında sunulacak; ChatGPT Actions dahil istemciler `/openapi.json` ve Bearer RBAC ile bağlanacak. |
+| 01.01.2027 | D12 | Üretim dili değerlendirmesi (`Python` vs `Blood`): Hermes araştırması sonucunda VPS'e ek derleyici/araç zinciri indirilmemesi ve `~13–26 MB` RAM ile çalışan sıfır bağımlılıklı Python çekirdeğinde kalınması kararlaştırıldı. |
 
 Her görüşmede kararı, gerekçeyi ve tarihi ekle. Üstteki aşama ile sıradaki konuyu güncelle. Tamamlanan teknik adımlara test veya commit kanıtı ekle.
 
@@ -203,6 +205,7 @@ Her görüşmede kararı, gerekçeyi ve tarihi ekle. Üstteki aşama ile sırada
 | 01.01.2027 | Antigravity + Hermes | Belge 1.4 (`Aşama 03` Tamamlandı): Canlıda `cm-live-01` devir, `is_stale` commit kontrolü, `sec-live-01` güvenlik kalkanı (`GUARDS`) ve idempotent tekilleştirme eksiksiz doğrulandı. | Monster PC `.env` içine `antigravity` tokenını ekleyip diğer aktif projeleri (`Agent Head Office`, `ikas`) eşitle ve VPS SQLite yedeklemesini tanımla. |
 | 01.01.2027 | Antigravity + Hüseyin | Belge 1.5 (`Aşama 04` Canlı Üretim): `pair_vps.py` ile Monster PC `.env` eşleşti; `agent-head-office` (542 düğüm) ve `corememory` VPS ile çift yönlü eşitlendi (`remote-brief` ile doğrulandı). | Diğer projeleri (`ikas`, `php-worktime`) indeksleyip günlük çoklu ajan iş akışında kullan. |
 | 02.01.2027 | Antigravity | Belge 1.6: 8 aktif projenin tamamı VPS'e eşitlendi; Claude Code MCP ve global otomatik kurallar bağlandı; ChatGPT Actions `/openapi.json` + `docs/BAGLANTI.md` eklendi. | Yeni sohbette Hermes ile kota arasında yapılan çalışmaları birleştir ve VPS'te `git pull` + restart ile `/openapi.json`'u aktif et. |
+| 02.01.2027 | Antigravity + Hermes | Belge 1.7: Telegram üzerinden Hermes'in kota arası çalışmaları (`tools/brain_web.py`, `tools/brain_password.sh`, `/brain/` Basic Auth + parola rotasyonu, `sec-core-01` tekilleştirmesi, SQLite yedeği) SHA-256 doğrulamasıyla birleştirildi; 4 eksik proje commit/tree referansı, 2. sütun karar kayıtları (`D01`–`D12`), sıfır bağımlılıklı `pytest` 6/6 uyumu ve `"Tüm projeler"` Özet Mod graf görünümü tamamlanıp GitHub + VPS'e eşitlendi. | Günlük geliştirmelerde `Aşama 04` token ölçümlerini topla ve yedek geri yükleme tatbikatını tamamla. |
 
 **Yeni sohbet için devam komutu**
 
